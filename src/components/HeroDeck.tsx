@@ -24,8 +24,11 @@ const APEX = 'translate(-16%, -56%) rotate(-7deg) scale(1.04)'
 // matrix decomposition.
 const SLOT3 = 'translate(-1.6%, 8.4%) rotate(-6deg) scale(0.946)'
 // A card off the deck casts a shadow; one lying in the deck does not.
-const SHADOW_FLAT = '0 0 0 rgb(36 9 63 / 0)'
-const SHADOW_LIFTED = '0 30px 52px -20px rgb(36 9 63 / 0.42)'
+/** Must stay in step with --card-rest in styles.css: it is the shadow every card in
+ *  the deck already wears, so starting and ending the flight on it means the shadow
+ *  only ever grows and shrinks, never appears or vanishes. */
+const SHADOW_REST = '0 1px 2px rgb(36 9 63 / 0.1), 0 8px 18px -14px rgb(36 9 63 / 0.35)'
+const SHADOW_LIFTED = '0 6px 10px -4px rgb(36 9 63 / 0.18), 0 30px 52px -20px rgb(36 9 63 / 0.42)'
 
 function Face({ card }: { card: Card }) {
   return (
@@ -64,13 +67,13 @@ function LeavingCard({ card, onDone }: { card: Card; onDone: () => void }) {
     // what keeps the rotation reading as a pivot instead of a skew.
     const anim = el.animate(
       [
-        { transform: 'translate(0%, 0%) rotate(0deg) scale(1)', boxShadow: SHADOW_FLAT, zIndex: 5, easing: EASE_ARC },
+        { transform: 'translate(0%, 0%) rotate(0deg) scale(1)', boxShadow: SHADOW_REST, zIndex: 5, easing: EASE_ARC },
         // Clear of the deck and barely moving, so the descent leaves from a standstill
         // rather than snapping into a new direction.
         { transform: APEX, boxShadow: SHADOW_LIFTED, zIndex: 5, offset: 0.46, easing: 'steps(1, end)' },
         // Same pose, now behind every layer: the card drops *through* the deck to the back.
         { transform: APEX, boxShadow: SHADOW_LIFTED, zIndex: 0, offset: 0.462, easing: EASE_ARC },
-        { transform: SLOT3, boxShadow: SHADOW_FLAT, zIndex: 0 },
+        { transform: SLOT3, boxShadow: SHADOW_REST, zIndex: 0 },
       ],
       { duration: 880, fill: 'forwards' },
     )

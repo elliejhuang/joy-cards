@@ -241,13 +241,16 @@ p {
   letter-spacing: -0.01em;
   line-height: 20px;
   padding: 12px 22px;
-  color: var(--plum);
+  /* Full-strength ink rather than the muted plum: at 15px a white pill on lavender
+     needs the label to carry the contrast, since nothing else here does. */
+  color: var(--ink);
   background: #fff;
-  box-shadow:
-    inset 0 0 0 1px rgb(36 9 63 / 0.1),
-    inset 0 -1px 0 rgb(36 9 63 / 0.06),
-    0 1px 2px rgb(36 9 63 / 0.08),
-    0 4px 10px -6px rgb(36 9 63 / 0.2);
+  /* One hairline and nothing else. The four-layer stack that was here — two insets
+     modelling a bevel plus two drop shadows — was doing the work of a raised physical
+     key, and against a flat lavender page that reads as a button drawn in a different
+     era from the rest of the site. A single border keeps the edge crisp at every
+     scale and leaves the shadow budget for things that actually move. */
+  box-shadow: inset 0 0 0 1px rgb(36 9 63 / 0.12);
   transition:
     transform 160ms var(--ease-out),
     background-color 160ms ease,
@@ -259,13 +262,13 @@ p {
    a hook so one can be promoted again without touching the markup. */
 
 @media (hover: hover) and (pointer: fine) {
+  /* Hover is one step darker on the edge and a hair of lift — the only shadow these
+     buttons ever get, and only while the pointer is actually on them. */
   .btn-glass:hover {
-    background: #fdfaff;
+    background: #fff;
     box-shadow:
-      inset 0 0 0 1px rgb(36 9 63 / 0.14),
-      inset 0 -1px 0 rgb(36 9 63 / 0.06),
-      0 1px 2px rgb(36 9 63 / 0.1),
-      0 6px 14px -6px rgb(36 9 63 / 0.26);
+      inset 0 0 0 1px rgb(36 9 63 / 0.2),
+      0 2px 8px -4px rgb(36 9 63 / 0.22);
   }
 }
 
@@ -409,6 +412,12 @@ p {
    A shuffled card travels all the way to --slot3, past every other layer, which is what
    makes it read as going to the *back* of the deck rather than into the middle. */
 .stack-wrap {
+  /* Every layer carries a small resting shadow. Flat, the four cards are the same two
+     flat colours and the fanned edges melt into each other mid-shuffle; a shadow this
+     size is invisible at rest but keeps the travelling card legible as a separate
+     object as it passes over the deck. The shuffle animates from this exact value,
+     so there is no pop at the start of the flight. */
+  --card-rest: 0 1px 2px rgb(36 9 63 / 0.1), 0 8px 18px -14px rgb(36 9 63 / 0.35);
   --slot1: translate(-2.6%, 2.8%) rotate(-3.2deg) scale(0.982);
   --slot2: translate(2.8%, 5.6%) rotate(3.6deg) scale(0.964);
   --slot3: translate(-1.6%, 8.4%) rotate(-6deg) scale(0.946);
@@ -420,12 +429,14 @@ p {
   z-index: 3;
   transform: var(--slot1);
   background: var(--card);
+  box-shadow: var(--card-rest);
 }
 
 .stack-slot2 {
   z-index: 2;
   transform: var(--slot2);
   background: var(--card);
+  box-shadow: var(--card-rest);
 }
 
 /* Deliberately 1, not 0: a shuffled card sits at 0 while it drops behind the deck, and
@@ -434,6 +445,7 @@ p {
   z-index: 1;
   transform: var(--slot3);
   background: var(--card);
+  box-shadow: var(--card-rest);
 }
 
 .hero-card {
@@ -445,6 +457,7 @@ p {
   background: var(--card);
   overflow: clip;
   text-align: center;
+  box-shadow: var(--card-rest);
 }
 
 .hero-card.is-front {
@@ -829,6 +842,11 @@ p {
   /* Wider than the old 1080: with the art moved to a band on top, the text gets the
      full width and runs in three shorter columns instead of two tall ones. */
   width: min(1180px, 100%);
+  /* Locked to the same box as the suggest modal — same width, same height — so the
+     two big modals are one object the site opens twice rather than two panels that
+     happen to look alike. The height no longer floats with how long a card's text
+     is; .detail-inner scrolls inside it instead. */
+  height: min(720px, 100%);
   max-height: none;
   overflow: clip;
   transform-origin: center;
@@ -846,7 +864,10 @@ p {
    top-right even when the phone layout scrolls. */
 .detail-inner {
   display: flex;
-  min-height: 560px;
+  /* Fills the dialog's fixed height; a long card scrolls its text column rather than
+     making the dialog itself a different size from the suggest modal. */
+  height: 100%;
+  min-height: 0;
 }
 
 /* Was 370px, which drew the art at 313x235 and left ~400px of empty colour under it.
@@ -882,6 +903,7 @@ p {
   display: flex;
   flex-direction: column;
   padding: 44px 48px 40px;
+  min-height: 0;
 }
 
 .detail-close {
@@ -913,8 +935,12 @@ p {
   color: var(--muted);
 }
 
+/* The columns, not the dialog, absorb a long card: they scroll inside a fixed box. */
 .detail-cols {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   gap: 40px;
   padding-top: 22px;
@@ -991,6 +1017,7 @@ p {
 /* ---------- Suggest flow ---------- */
 
 /* Matches .detail, so the two big modals are the same object at the same size. */
+/* Same box as .detail — see the note there. */
 .suggest {
   width: min(1180px, 100%);
   height: min(720px, 100%);
@@ -1226,7 +1253,6 @@ p {
   margin-top: auto;
   flex-shrink: 0;
   min-height: 92px;
-  border-top: 1px solid var(--line);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1451,6 +1477,10 @@ p {
     padding: 32px 24px 0;
   }
   .detail-cols {
+    /* .detail-inner is the scroll container on a phone, so the columns size to their
+       content and let it do the scrolling — with flex: 1 they keep the desktop's
+       fill-the-row height and their text spills out of a 181px box. */
+    flex: none;
     flex-direction: column;
     overflow: visible;
     gap: 28px;
