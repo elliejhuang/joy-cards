@@ -4,7 +4,6 @@ import type { Card } from './types'
 import { Illustration } from './components/Illustration'
 import { CardDetail } from './components/CardDetail'
 import { SuggestModal } from './components/SuggestModal'
-import { AboutModal } from './components/AboutModal'
 import { HeroDeck } from './components/HeroDeck'
 
 // Dev tooling (agentation + the mobile/web viewport toggle), behind a dynamic import so
@@ -54,7 +53,6 @@ export default function App() {
   const [openId, setOpenId] = useState<string | null>(null)
   const [origin, setOrigin] = useState<HTMLElement | null>(null)
   const [suggesting, setSuggesting] = useState(false)
-  const [about, setAbout] = useState(false)
 
   const hero = cards.find((c) => c.id === heroId)!
   const visible = useMemo(() => cards.filter((c) => matches(c, query.trim())), [query])
@@ -86,7 +84,6 @@ export default function App() {
     setOpenId(id)
   }
   const closeSuggest = useCallback(() => setSuggesting(false), [])
-  const closeAbout = useCallback(() => setAbout(false), [])
 
   return (
     <>
@@ -166,9 +163,21 @@ export default function App() {
         </section>
       </main>
 
+      {/* Sketch E from the footer explorations: the Joy Lab sticker at full size on
+          the painted field, the About blurb under it, then one flat row of links.
+          The painting is a decorative background, so it is a CSS layer rather than an
+          <img> — nothing in it needs describing to a screen reader. */}
       <footer className="footer">
-        <p className="footer-line">
-          A project by the{' '}
+        <div className="footer-field" aria-hidden="true" />
+        <div className="footer-wash" aria-hidden="true" />
+
+        <a className="footer-sticker" href="https://joylab.dartmouth.edu/" target="_blank" rel="noreferrer">
+          <img src="/footer/joy-lab-sticker.webp" alt="Joy Lab" width="880" height="884" loading="lazy" />
+        </a>
+
+        <p className="footer-blurb">
+          Joy Cards is a crowdsourced collection of tiny ways to bring joy into teaching and learning. The cards are
+          gathered and edited by Eugene Korsunskiy at the{' '}
           <a href="https://joylab.dartmouth.edu/" target="_blank" rel="noreferrer">
             Joy Lab
           </a>{' '}
@@ -176,33 +185,51 @@ export default function App() {
           <a href="https://www.dartmouth.edu/" target="_blank" rel="noreferrer">
             Dartmouth College
           </a>
-          . Edited by Eugene Korsunskiy. Vol. 1–{latestVol}.
-        </p>
-        <p className="footer-line">
-          Site by{' '}
-          <a href="https://ellisonhuang.com/" target="_blank" rel="noreferrer">
-            Ellie Huang
+          , and published in volumes. Everything here is free to use, adapt and share; printed copies of the books are
+          available from{' '}
+          <a href={BUY_URL} target="_blank" rel="noreferrer">
+            Still North Books &amp; Bar
           </a>
-          .{' '}
-          <button className="footer-link" onClick={() => setAbout(true)}>
-            About this project
-          </button>
+          .
         </p>
-        <a
-          className="footer-cc"
-          href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
-          target="_blank"
-          rel="license noreferrer"
-        >
-          <span>
-            Licensed under Creative Commons <span className="footer-cc-name">BY-NC-SA 4.0</span>
-          </span>
-        </a>
+
+        <div className="footer-row">
+          <div className="footer-links">
+            {PDF_URL && (
+              <a className="footer-nav" href={PDF_URL} download>
+                Download PDF
+              </a>
+            )}
+            <a className="footer-nav" href={BUY_URL} target="_blank" rel="noreferrer">
+              Buy the books
+            </a>
+            <button className="footer-nav" onClick={() => setSuggesting(true)}>
+              Suggest a card
+            </button>
+          </div>
+          <div className="footer-meta">
+            <span>
+              Site by{' '}
+              <a href="https://ellisonhuang.com/" target="_blank" rel="noreferrer">
+                Ellie Huang
+              </a>
+            </span>
+            <span>
+              CC{' '}
+              <a
+                href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                target="_blank"
+                rel="license noreferrer"
+              >
+                BY-NC-SA 4.0
+              </a>
+            </span>
+          </div>
+        </div>
       </footer>
 
       {open && <CardDetail card={open} onClose={close} onStep={step} origin={origin} />}
       {suggesting && <SuggestModal onClose={closeSuggest} />}
-      {about && <AboutModal buyUrl={BUY_URL} pdfUrl={PDF_URL} onClose={closeAbout} />}
 
       {DevTools && (
         <Suspense fallback={null}>

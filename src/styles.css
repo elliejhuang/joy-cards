@@ -613,9 +613,13 @@ p {
      packed four narrow columns and the drawings came out around 127px tall. A 480px
      minimum gives three columns at roughly the width of the hero card — the same object
      at the same size in both places — and the drawings land near 240px. */
-  /* min() so the track collapses below 480px on a phone instead of forcing the grid
-     wider than its container and pushing the page sideways. */
-  grid-template-columns: repeat(auto-fill, minmax(min(480px, 100%), 1fr));
+  /* Three to a row on every desktop width, explicitly — not auto-fill. The card's
+     640:400 shape ties its height to its width, so the column count is the only thing
+     that sets how big the illustration can be drawn, and leaving that to the container
+     width meant a 1512px laptop got two and a 1920px monitor got three. Fixed at three,
+     the drawing runs ~254px wide on a 1280 laptop up to ~420px on a wide monitor.
+     Narrower than a desktop the row count steps down below; a phone gets one. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
 
@@ -722,59 +726,151 @@ p {
   line-height: 44px;
 }
 
+/* ===== Footer — Sketch E: big Joy Lab sticker on the painted field =====
+   Full-bleed, unlike the rest of the page: the painting wants the whole width, and
+   ending the site on a band of colour rather than a rule gives the scroll somewhere
+   to land. Everything inside still lines up with the 1200px column above it. */
 .footer {
-  width: min(1200px, 100% - 48px);
-  margin: 60px auto 0;
-  padding: 24px 0 48px;
+  position: relative;
+  margin-top: 80px;
+  padding: 80px 24px 48px;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  isolation: isolate;
+}
+
+/* The painting, cover-fit and anchored to its horizon rather than its centre so the
+   rainbow stays in frame as the viewport widens. */
+.footer-field {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: #fbf8fc url('/footer/joy-field.webp') center 42% / cover no-repeat;
+  /* The page above the footer is the same near-white the painting's sky resolves to,
+     so a short fade at the top edge removes the seam without hiding any of the art. */
+  mask-image: linear-gradient(to bottom, transparent 0, #000 72px);
+}
+
+/* A wash from clear to near-solid over the bottom third. The links row sits on the
+   busiest part of the painting — the flower field — and ink that small needs a calmer
+   ground under it than a field of pink and yellow dots. */
+.footer-wash {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: -1;
+  height: 220px;
+  background: linear-gradient(to bottom, rgb(251 248 252 / 0) 0%, rgb(251 248 252 / 0.7) 45%, rgb(251 248 252 / 0.9) 100%);
+}
+
+/* Tilted a few degrees, the way it would actually land if someone stuck it on. */
+.footer-sticker {
+  position: relative;
+  display: block;
+  width: min(440px, 76%);
+  rotate: -3deg;
+  transition: transform 260ms var(--ease-out), rotate 260ms var(--ease-out);
+}
+
+.footer-sticker img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .footer-sticker:hover {
+    transform: translateY(-4px) scale(1.015);
+    rotate: -1.5deg;
+  }
+}
+
+.footer-blurb {
+  position: relative;
+  width: min(560px, 100%);
+  text-align: center;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--muted);
+}
+
+.footer-row {
+  position: relative;
+  width: min(1200px, 100%);
+  margin-top: 12px;
+  padding-top: 22px;
   border-top: 1px solid rgb(36 9 63 / 0.2);
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 32px;
+  gap: 14px 32px;
   justify-content: space-between;
   align-items: center;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+
+.footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
   font-size: 14px;
-  line-height: 22px;
-  color: var(--muted);
+  line-height: 20px;
+  color: #3d2560;
 }
 
-.footer-line {
-  max-width: 46ch;
+/* The three actions are navigation, not links in a sentence: no underline, and bold
+   enough to read as a row of controls against the painting. */
+.footer-nav {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--ink);
+  transition: color 160ms ease;
 }
 
-.footer a,
-.footer-link {
-  color: var(--pink);
+.footer-blurb a,
+.footer-meta a {
+  color: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
-  font-size: inherit;
-  line-height: inherit;
+  text-decoration-thickness: 1px;
 }
 
-.footer a:hover,
-.footer-link:hover {
-  color: var(--pink-deep);
-}
-
-/* The badge is only decorative — the sentence next to it already says what the
-   licence is, so the image carries an empty alt and the text does the linking work. */
-.footer-cc {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: var(--muted);
-}
-
-.footer-cc img {
-  height: 28px;
-  width: auto;
-  opacity: 0.85;
-}
-
-.footer-cc-name {
+.footer-blurb a {
   color: var(--pink);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .footer-nav:hover {
+    color: var(--pink);
+  }
+  .footer-blurb a:hover,
+  .footer-meta a:hover {
+    color: var(--pink);
+  }
+}
+
+@media (max-width: 640px) {
+  .footer {
+    padding: 56px 20px 40px;
+    gap: 22px;
+  }
+  /* Stacked: wrapping the two groups into one run left "Suggest a card" sharing a
+     line with the credits, which read as one list of five unrelated things. */
+  .footer-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .footer-links {
+    gap: 12px 24px;
+  }
 }
 
 /* ---------- Modal shell ---------- */
@@ -966,52 +1062,12 @@ p {
 
 /* ---------- About ---------- */
 
-.about {
-  width: min(620px, 100%);
-  max-height: calc(100dvh - 48px);
-  overflow-y: auto;
-}
 
-.about-body {
-  padding: 44px 48px 40px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
 
-.about-close {
-  position: absolute;
-  top: 24px;
-  right: 24px;
-  z-index: 1;
-}
 
-.about-title {
-  padding-right: 56px;
-  font-size: 34px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  color: var(--pink);
-}
 
-.about-body p {
-  font-size: 16px;
-  line-height: 26px;
-  color: var(--ink);
-}
 
-.about-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 8px;
-}
 
-.about-actions .btn-outline {
-  font-size: 15px;
-  padding: 11px 20px;
-}
 
 
 /* ---------- Suggest flow ---------- */
@@ -1470,9 +1526,6 @@ p {
   .detail-art {
     flex: 0 0 300px;
   }
-  .about-body {
-    padding: 32px 24px 32px;
-  }
   .detail-body {
     padding: 32px 24px 0;
   }
@@ -1527,6 +1580,22 @@ p {
   }
   .well-lg {
     height: 180px;
+  }
+}
+
+/* Two across below 1240, where three would draw the illustration smaller than it was
+   before Eugene asked for it bigger; one across on a tablet and down, where two would
+   do the same. Measured at the edges: 1240 gives 246px of drawing, 1239 gives 442,
+   861 gives 252, 860 gives 464. */
+@media (max-width: 1239px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
