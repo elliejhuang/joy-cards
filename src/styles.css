@@ -1,4 +1,35 @@
 /* Values come from the "G4" artboards in the Joy Cards Paper file. */
+
+/* National 2 is Dartmouth's institutional typeface and matches the printed cards.
+   LICENCE: the family is licensed to Dartmouth faculty, staff and students. Ellie
+   confirmed (2026-12-06) that the licence covers serving it from this site, so the
+   webfonts live in public/fonts/ and ship with the build. The .otf originals stay in
+   local-fonts/ (gitignored) as the conversion source only — only .woff2 is served,
+   which is ~80% smaller than the OTF the family ships. */
+@font-face {
+  font-family: 'National 2';
+  src: url('/fonts/national-2-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'National 2';
+  src: url('/fonts/national-2-medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'National 2';
+  src: url('/fonts/national-2-bold.woff2') format('woff2');
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --ink: #24093f;
   --plum: #4c3770;
@@ -12,7 +43,10 @@
   --well: #fbf3fa;
   --soft: #f3eafb;
   --page: #fbf8fc;
+  /* Fraunces stays on display type (card titles, headings); National 2 carries all
+     the body copy, the way the printed cards do. */
   --font: 'Fraunces', Georgia, serif;
+  --font-body: 'National 2', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -38,9 +72,34 @@ body {
   margin: 0;
   background: var(--page);
   color: var(--ink);
-  font-family: var(--font);
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Everything that reads as a title keeps Fraunces, with the optical-size axis pinned.
+   Fraunces redraws its ampersand along that axis: plain up to about opsz 20, ornate
+   (the looped, calligraphic one) from about 30, plainer again past 90. Left on `auto`
+   the axis follows the rendered size and Google Fonts can resolve it differently per
+   device, which is why "Name & Doodle" looked wrong on a phone but not a laptop.
+   Pinning at 20 keeps the plain ampersand everywhere — the one the grid already showed
+   on desktop, where titles are 20px. */
+h1,
+h2,
+h3,
+.field-title,
+.thanks-title,
+.hero-card-title,
+.tile-title {
+  font-family: var(--font);
+  font-optical-sizing: none;
+  font-variation-settings: 'opsz' 20;
+}
+
+/* The one piece of genuine display type, and the only title that never contains an
+   ampersand — so it can have the proper display cut. */
+.hero-title {
+  font-variation-settings: 'opsz' 96;
 }
 
 button,
@@ -74,13 +133,24 @@ p {
   outline-offset: 3px;
 }
 
-.eyebrow {
-  font-size: 13px;
+/* "Instructions" / "Benefits" / "Pro tips" — sentence case, matching the printed cards. */
+/* Fraunces, to match the card titles — these are the same labels that head the
+   sections on the back of a printed card. opsz 20 for the plain ampersand, as on
+   every other title. */
+.subhead {
+  font-family: var(--font);
+  font-optical-sizing: none;
+  font-variation-settings: 'opsz' 20;
+  font-size: 17px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  line-height: 16px;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  line-height: 22px;
   color: var(--pink);
+}
+
+.subhead-wide {
+  font-size: 13px;
+  letter-spacing: 0.04em;
 }
 
 /* ---------- Illustrations (black SVGs painted pink via mask) ---------- */
@@ -101,7 +171,8 @@ p {
 .btn-dark,
 .btn-outline,
 .btn-pink,
-.btn-soft {
+.btn-soft,
+.btn-glass {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -117,7 +188,8 @@ p {
 .btn-dark:active,
 .btn-outline:active,
 .btn-pink:active,
-.btn-soft:active {
+.btn-soft:active,
+.btn-glass:active {
   transform: scale(0.97);
 }
 
@@ -135,6 +207,80 @@ p {
   font-size: 17px;
   line-height: 22px;
   padding: 13.5px 28.5px;
+}
+
+/* The two hero buttons, after Eugene's reference: a solid rounded rect that glows.
+   The glow is an un-offset, spread box-shadow in the button's own colour — light
+   leaking out of the shape — plus a second, offset shadow to ground it. The fill runs
+   a shade lighter at the top and darker at the bottom, and an inset white hairline
+   catches the top edge, so the surface reads as slightly domed rather than flat.
+
+   Apple-design notes applied here:
+   · Feedback on press, not release, and instant (§1 Response).
+   · Critically damped, no overshoot — these are taps, not throws (§4 Behavior).
+   · Only transform and box-shadow animate, both compositor-friendly (§11 Frames).
+   · Hover brightens the glow rather than moving anything far: the change reads as the
+     button lighting up, which is the affordance the glow is already promising.
+   · Tracking tightened a touch at this size; weight, not size, separates primary from
+     secondary (§15 Typography).
+   Reduced motion is handled globally, which kills these transitions outright (§14). */
+.btn-glass {
+  position: relative;
+  border-radius: 18px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 22px;
+  padding: 16px 30px;
+  color: var(--plum);
+  background: linear-gradient(180deg, #f6edff 0%, var(--soft) 55%, #e6d8f7 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 -2px 5px rgb(104 62 160 / 0.14),
+    0 0 26px -2px rgb(150 100 215 / 0.4),
+    0 8px 18px -8px rgb(36 9 63 / 0.3);
+  transition:
+    transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    filter 180ms ease;
+}
+
+/* The primary of the pair. Weight comes from the fill and the stronger glow, not from
+   a bigger label. */
+.btn-glass-solid {
+  color: #fff;
+  background: linear-gradient(180deg, #f04a9f 0%, var(--pink) 52%, #cc1b7c 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.42),
+    inset 0 -2px 6px rgb(120 8 70 / 0.3),
+    0 0 30px -1px rgb(229 35 140 / 0.55),
+    0 10px 22px -8px rgb(176 24 112 / 0.45);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-glass:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.04);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      inset 0 -2px 5px rgb(104 62 160 / 0.14),
+      0 0 38px 2px rgb(150 100 215 / 0.55),
+      0 12px 22px -8px rgb(36 9 63 / 0.32);
+  }
+  .btn-glass-solid:hover {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.42),
+      inset 0 -2px 6px rgb(120 8 70 / 0.3),
+      0 0 44px 3px rgb(229 35 140 / 0.72),
+      0 12px 24px -8px rgb(176 24 112 / 0.5);
+  }
+}
+
+/* Press feedback lands on pointer-down and is quicker than the hover settle, so the
+   button feels answered the instant it is touched. The glow pulls in as it presses. */
+.btn-glass:active {
+  transform: scale(0.97);
+  transition-duration: 100ms;
 }
 
 .btn-sm {
@@ -184,19 +330,6 @@ p {
   transform: scale(0.94);
 }
 
-.wordmark {
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 34px;
-}
-
-.wordmark-sm {
-  font-size: 22px;
-  letter-spacing: -0.02em;
-  line-height: 28px;
-}
-
 /* ---------- Hero ---------- */
 
 .hero {
@@ -226,14 +359,14 @@ p {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 12px;
+  /* Enough that the two glows read as two lit objects rather than one wash. */
+  gap: 22px;
   margin-top: 22px;
 }
 
 .hero-editor {
   margin-top: 14px;
-  font-size: 20px;
-  font-style: italic;
+  font-size: 18px;
   line-height: 1.5;
   color: var(--plum);
 }
@@ -251,33 +384,33 @@ p {
 
 .stack-back {
   position: absolute;
+  inset: 0;
   border-radius: 28px;
-  transform-origin: 0 0;
+  transform-origin: center;
+  transition: background-color 240ms ease;
 }
 
-.stack-mint {
-  left: 2.2%;
-  top: 8%;
-  width: 96.9%;
-  height: 95%;
-  background: var(--mint);
-  rotate: 2.5deg;
-}
-
-/* The card behind the front one is always the other volume's colour: it's the
-   card the next shuffle brings forward. Same box as the front card, offset by
-   --behind, so the new front card can rise from exactly where it sat. */
+/* Three card layers, alternating volume colours down the deck: pink, purple, pink (or
+   purple, pink, purple). The teal sliver that used to sit at the bottom is gone — it
+   read as a different object rather than another card.
+   --behind and --bottom are the second and third slots. A shuffled card travels all the
+   way to --bottom, past the back card, which is what makes it read as going to the back
+   of the deck instead of into the middle of it. */
 .stack-wrap {
   --behind: translate(0.6%, 5%) rotate(-1.5deg) scale(0.985);
+  --bottom: translate(1.4%, 10%) rotate(-3.2deg) scale(0.968);
 }
 
 .stack-behind {
-  inset: 0;
   z-index: 1;
-  transform-origin: center;
   transform: var(--behind);
   background: var(--card);
-  transition: background-color 240ms ease;
+}
+
+.stack-bottom {
+  z-index: 0;
+  transform: var(--bottom);
+  background: var(--card);
 }
 
 .hero-card {
@@ -315,19 +448,13 @@ p {
   }
 }
 
-.hero-no {
-  position: absolute;
-  left: 26px;
-  top: 22px;
-  font-size: 12px;
-  color: var(--pink-deep);
-}
-
+/* The illustration is the card. With the number gone there's nothing to clear at the
+   top, so the art runs close to the edges and takes every pixel the title doesn't. */
 .hero-art {
   flex: 1;
   display: grid;
   place-items: center;
-  padding: 56px 40px 8px;
+  padding: 14px 20px 0;
   min-height: 0;
 }
 
@@ -340,14 +467,16 @@ p {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 10px 24px 28px;
+  flex-shrink: 0;
+  padding: 2px 24px 20px;
 }
 
 .hero-card-title {
   font-size: clamp(22px, 5cqi, 32px); /* 29px at the largest (580px) card */
   font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 1.25;
+  /* Roomy enough that the tails of g, y and p clear the line box. */
+  line-height: 1.32;
   color: var(--pink);
 }
 
@@ -385,32 +514,24 @@ p {
 
 /* ---------- All the cards ---------- */
 
+/* Wider than the 1200px the rest of the page uses. The tiles are now the size of the
+   hero card, and at 1200px that only fits two of them per row on a large screen — the
+   illustrations get big but the grid turns into a very long single file. 1560px keeps
+   three across on a wide display while the tiles stay card-sized. */
 .cards {
-  width: min(1200px, 100% - 48px);
+  width: min(1560px, 100% - 48px);
   margin: 80px auto 0;
   scroll-margin-top: 32px;
 }
 
+/* No section title: the search field takes its place on the left, the suggest
+   button stays on the right. */
 .cards-head {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 16px;
   justify-content: space-between;
   align-items: center;
-}
-
-.cards-title {
-  font-size: 44px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 54px;
-}
-
-.cards-tools {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
 }
 
 .search {
@@ -451,18 +572,26 @@ p {
 .grid {
   margin-top: 36px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  /* The tiles are the landscape 640:400 of the printed card, so column width sets tile
+     height, which sets how big the illustration can be. At 380px Eugene's 1863px screen
+     packed four narrow columns and the drawings came out around 127px tall. A 480px
+     minimum gives three columns at roughly the width of the hero card — the same object
+     at the same size in both places — and the drawings land near 240px. */
+  grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
   gap: 24px;
 }
 
 .tile {
   display: flex;
   flex-direction: column;
-  height: 250px;
-  border-radius: 20px;
+  /* Same shape and corner as the hero deck: these are the same physical card, so they
+     should read as one object in two places rather than two different card designs. */
+  aspect-ratio: 640 / 400;
+  border-radius: 28px;
   background: var(--card);
   overflow: clip;
-  text-align: left;
+  /* Centred, matching the card in the hero deck. */
+  text-align: center;
   transition: transform 220ms var(--ease-out);
 }
 
@@ -478,20 +607,11 @@ p {
 
 .tile-art {
   position: relative;
-  height: 174px;
-  flex-shrink: 0;
+  flex: 1;
+  min-height: 0;
   display: grid;
   place-items: center;
-  padding: 30px 24px 6px;
-}
-
-.tile-no {
-  position: absolute;
-  left: 18px;
-  top: 14px;
-  font-size: 10px;
-  line-height: 12px;
-  color: var(--pink-deep);
+  padding: 16px 16px 2px;
 }
 
 .tile-illo {
@@ -500,27 +620,36 @@ p {
 }
 
 .tile-meta {
-  height: 76px;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding-inline: 22px;
+  align-items: center;
+  padding: 4px 20px 20px;
 }
 
 .tile-title {
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.01em;
-  line-height: 1.15;
+  /* 1.15 clipped the tails of g and y against the -webkit-box overflow. */
+  line-height: 1.34;
   color: var(--pink);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  /* Reserve the full two lines so the bylines line up across a row whatever the title
+     length. align-content: end pushes a one-line title to the *bottom* of that box, so
+     it sits tight above the byline (Eugene asked for less space between the two) and
+     the slack falls above the title, beside the illustration, where it reads as nothing.
+     Browsers without align-content on block containers get top alignment, the old look. */
+  min-height: calc(2 * 1.34em);
+  align-content: end;
 }
 
 .tile-by {
-  margin-top: 3px;
+  margin-top: 1px;
   font-size: 12px;
   line-height: 16px;
   color: var(--muted);
@@ -559,19 +688,56 @@ p {
 .footer {
   width: min(1200px, 100% - 48px);
   margin: 60px auto 0;
-  padding: 20px 0 40px;
+  padding: 24px 0 48px;
   border-top: 1px solid rgb(36 9 63 / 0.2);
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px 32px;
   justify-content: space-between;
   align-items: center;
   font-size: 14px;
+  line-height: 22px;
+  color: var(--muted);
 }
 
-.footer-mid {
-  font-size: 13px;
+.footer-line {
+  max-width: 46ch;
+}
+
+.footer a,
+.footer-link {
+  color: var(--pink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.footer a:hover,
+.footer-link:hover {
+  color: var(--pink-deep);
+}
+
+/* The badge is only decorative — the sentence next to it already says what the
+   licence is, so the image carries an empty alt and the text does the linking work. */
+.footer-cc {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
   color: var(--muted);
+}
+
+.footer-cc img {
+  height: 28px;
+  width: auto;
+  opacity: 0.85;
+}
+
+.footer-cc-name {
+  color: var(--pink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 /* ---------- Modal shell ---------- */
@@ -632,50 +798,53 @@ p {
    fits a ~710px-tall viewport; on anything shorter CardDetail scales the whole
    dialog down to fit instead of scrolling. */
 .detail {
-  width: min(1080px, 100%);
+  /* Wider than the old 1080: with the art moved to a band on top, the text gets the
+     full width and runs in three shorter columns instead of two tall ones. */
+  width: min(1180px, 100%);
   max-height: none;
   overflow: clip;
   transform-origin: center;
 }
 
-/* Art + text side by side. The close button sits outside this, on the dialog
-   itself, so it stays pinned top-right even when the phone layout scrolls. */
+/* Art beside the text, in a much wider column than before.
+   The illustrations are 4:3 landscape and mask-size: contain caps them on whichever
+   side of the box runs out first, so the column's *width* is the only lever that
+   matters — a tall column costs nothing but spare colour. Eugene asked what the art
+   would look like above the text instead; the answer is "barely bigger", because a
+   top band caps on its own height, and on a 768px-tall laptop there is only ~300px of
+   height to give it once the text has what it needs. A wide side column can use the
+   dialog's full height, which is where the size actually comes from.
+   The close button sits outside this, on the dialog itself, so it stays pinned
+   top-right even when the phone layout scrolls. */
 .detail-inner {
   display: flex;
   min-height: 560px;
 }
 
+/* Was 370px, which drew the art at 313x235 and left ~400px of empty colour under it.
+   At 42% of a 1180px dialog the same drawing lands around 495x371 — a little over
+   twice the area — and the text column still ends up wider than it used to be. */
 .detail-art {
   position: relative;
-  flex: 0 0 260px;
+  flex: 0 0 clamp(340px, 42%, 560px);
   background: var(--card);
   display: flex;
   flex-direction: column;
-  padding: 28px;
+  padding: 22px 26px 26px;
 }
 
 .detail-no {
-  font-size: 12px;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--pink-deep);
 }
 
 .detail-illo {
   flex: 1;
-  min-height: 160px;
-  margin: 24px 0;
-}
-
-.detail-vol {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--pink-deep);
-}
-
-.detail-vol span {
-  color: var(--muted);
+  min-height: 240px;
+  margin: 10px 0 2px;
 }
 
 .detail-body {
@@ -697,7 +866,7 @@ p {
 
 .detail-head {
   padding-right: 56px;
-  padding-bottom: 22px;
+  padding-bottom: 20px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -705,7 +874,8 @@ p {
   font-size: 40px;
   font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 46px;
+  line-height: 1.22;
+  padding-bottom: 2px; /* tails of g/y sit below the last line box */
   color: var(--pink);
 }
 
@@ -719,12 +889,12 @@ p {
 .detail-cols {
   flex: 1;
   display: flex;
-  gap: 44px;
-  padding-top: 24px;
+  gap: 40px;
+  padding-top: 22px;
 }
 
 .detail-col p {
-  margin-top: 12px;
+  margin-top: 10px;
   font-size: 15px;
   line-height: 23px;
   color: var(--ink);
@@ -741,8 +911,54 @@ p {
   gap: 24px;
 }
 
-.detail-col .eyebrow {
-  letter-spacing: 0.12em;
+/* ---------- About ---------- */
+
+.about {
+  width: min(620px, 100%);
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+}
+
+.about-body {
+  padding: 44px 48px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.about-close {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 1;
+  background: #f4ecf8;
+}
+
+.about-title {
+  padding-right: 56px;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--pink);
+}
+
+.about-body p {
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--ink);
+}
+
+.about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.about-actions .btn-outline {
+  font-size: 15px;
+  padding: 11px 20px;
 }
 
 
@@ -750,7 +966,13 @@ p {
 
 .suggest {
   width: min(800px, 100%);
-  height: min(660px, 100%);
+  height: min(720px, 100%);
+}
+
+/* The confirmation step has a few lines in it — let the dialog shrink to them
+   instead of leaving the form's height as empty white space. */
+.suggest-done {
+  height: auto;
 }
 
 .suggest-form {
@@ -775,20 +997,23 @@ p {
   flex-direction: column;
 }
 
-.eyebrow-wide {
-  letter-spacing: 0.18em;
-}
-
 .field {
   width: 100%;
   height: 62px;
   margin-top: 10px;
   padding: 0 18px;
   background: #fff;
-  border: 3px solid var(--pink);
+  /* Neutral at rest. A permanent 3px pink rim read as a stuck focus ring — the field
+     looked selected before anyone had touched it. Pink is now the focus state only. */
+  border: 2px solid var(--line);
   border-radius: 16px;
   outline: none;
   caret-color: var(--pink);
+  transition: border-color 160ms ease;
+}
+
+.field:focus {
+  border-color: var(--pink);
 }
 
 .field::placeholder {
@@ -802,8 +1027,15 @@ p {
   color: var(--pink);
 }
 
+/* The field is 38px display type; the hint is not. Dropping the placeholder to body
+   size and the body face lets three real card names fit without clipping, and stops
+   the examples from looking like a title someone already typed. */
 .field-title::placeholder {
-  color: #c9bccf; /* greyed mauve: reads as a hint, not as typed pink */
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #b3a3bd;
 }
 
 .field-email {
@@ -815,11 +1047,19 @@ p {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 12px;
-  font-size: 17px;
+  margin-top: 16px;
+  font-size: 15px;
   line-height: 22px;
   color: var(--muted);
   white-space: nowrap;
+}
+
+.byline-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .well {
@@ -850,14 +1090,16 @@ p {
 }
 
 .well-lg {
-  height: 262px;
+  height: 296px;
   padding: 16px 18px;
   font-size: 17px;
   line-height: 25px;
 }
 
 .well-sm {
-  height: 104px;
+  /* Tall enough for the full prompt text: the Benefits and Pro tips placeholders
+     are a sentence or two each and were being clipped at the old 104px. */
+  height: 130px;
   padding: 14px 16px;
   font-size: 16px;
   line-height: 23px;
@@ -902,6 +1144,10 @@ p {
   justify-content: space-between;
   align-items: center;
   gap: 16px;
+}
+
+.suggest-foot-end {
+  justify-content: flex-end;
 }
 
 .steps {
@@ -959,6 +1205,126 @@ p {
   color: var(--muted);
 }
 
+/* The step-2 block has no unicorn above it, so centring left it drifting. */
+.thanks-start {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.thanks-fine {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--placeholder);
+}
+
+/* ---------- Submission celebration ---------- */
+
+.celebrate {
+  position: relative;
+  overflow: clip;
+  padding: 8px 32px 48px;
+}
+
+.celebrate-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 2;
+}
+
+/* One rhythm down the screen instead of three different ones: the .thanks flex gap
+   handles every gap, and the two paragraphs are the only things that set their own. */
+.celebrate .thanks {
+  position: relative;
+  z-index: 1;
+  gap: 16px;
+  padding-block: 36px 8px;
+}
+
+.celebrate .thanks-title {
+  margin-top: 0;
+}
+
+/* The unicorn is the point of this screen, so it gets to be bigger than the 120px
+   it was when it only had to sit above a form field. */
+.celebrate .thanks > svg {
+  width: 148px;
+  height: 148px;
+}
+
+.celebrate .thanks-title {
+  font-size: 40px;
+  line-height: 46px;
+  color: var(--pink);
+}
+
+/* Wide enough to hold one line, so it doesn't sit narrower than the smaller print
+   below it; balance keeps the two halves even on the narrow screens where it must wrap. */
+.celebrate .thanks-sub {
+  max-width: 54ch;
+  text-wrap: balance;
+  color: var(--plum);
+}
+
+/* Eugene asked for this to hold one line. The address is long, so the line is allowed
+   to run wider than the dialog padding would otherwise permit, and only wraps on a
+   screen genuinely too narrow for it. */
+.celebrate .thanks-fine {
+  max-width: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .celebrate .thanks-fine {
+    white-space: normal;
+  }
+}
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.confetti-bit {
+  position: absolute;
+  top: -24px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0;
+  /* One pass, then it stays gone: a celebration, not a weather system. */
+  animation-name: confetti-fall;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.confetti-bit.is-round {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  8% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    /* 150cqh would be neater, but the dialog isn't a container; the modal is at most
+       about 720px tall, so 760px always clears the bottom edge. */
+    transform: translate(var(--drift), 760px) rotate(var(--spin));
+  }
+}
+
 .thanks .field-email {
   margin-top: 26px;
 }
@@ -979,7 +1345,10 @@ p {
     box-shadow: 0 2px 10px rgb(36 9 63 / 0.12);
   }
   .detail-art {
-    flex: 0 0 260px;
+    flex: 0 0 300px;
+  }
+  .about-body {
+    padding: 32px 24px 32px;
   }
   .detail-body {
     padding: 32px 24px 0;
@@ -1009,4 +1378,20 @@ p {
   .well-lg {
     height: 180px;
   }
+}
+
+@media (max-width: 560px) {
+  /* A 640:400 tile at full phone width is only ~210px tall, which squeezes the
+     illustration between the two reserved title lines and the byline. Letting it run
+     a little taller than the card's own ratio here keeps the art legible; the shape
+     still reads as the same card. */
+  .tile {
+    aspect-ratio: 640 / 520;
+  }
+}
+
+.thanks-link {
+  color: var(--pink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }

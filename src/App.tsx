@@ -1,13 +1,30 @@
-import { useCallback, useMemo, useState, type MouseEvent } from 'react'
+import { lazy, Suspense, useCallback, useMemo, useState, type MouseEvent } from 'react'
 import rawCards from './data/cards.json'
 import type { Card } from './types'
 import { Illustration } from './components/Illustration'
 import { CardDetail } from './components/CardDetail'
 import { SuggestModal } from './components/SuggestModal'
+import { AboutModal } from './components/AboutModal'
 import { HeroDeck } from './components/HeroDeck'
 
+// Dev tooling (agentation + the mobile/web viewport toggle), behind a dynamic import so
+// the production branch is dead code and Rollup emits no chunk for it at all.
+const DevTools = import.meta.env.DEV ? lazy(() => import('./dev/DevTools')) : null
+
+// Where to buy the printed books. Still North lists by search, so Volume 3 will
+// appear on this same page automatically once it's stocked.
+const BUY_URL = 'https://stillnorthbooks.com/search/local_books?q=little%20book%20of%20joy'
+
+// Eugene's own PDF, as published open-access on Dartmouth Digital Commons
+// (digitalcommons.dartmouth.edu/facoa/4352). Served from public/ so the download works
+// offline of that site and doesn't send people somewhere else to find it.
+// NOTE: this file is Volume 1 only — 21 pages. The site covers Volumes 1 and 2, so this
+// wants replacing with a combined PDF when Eugene has one.
+const PDF_URL = '/the-little-book-of-joy-vol-1.pdf'
+
 // One library: interleave the volumes (1, 2, 1, 2…) so the grid alternates pink and
-// purple, and number cards by their place in the library rather than per volume.
+// purple. Numbering stays *within* each volume, so adding Volume 3 later just slots
+// a third colour into the rotation without renumbering anything.
 const byVol = new Map<number, Card[]>()
 for (const c of rawCards as Card[]) byVol.set(c.vol, [...(byVol.get(c.vol) ?? []), c])
 const volumes = [...byVol.keys()].sort()
@@ -15,10 +32,9 @@ const cards: Card[] = []
 for (let i = 0; i < Math.max(...[...byVol.values()].map((l) => l.length)); i++)
   for (const v of volumes) {
     const c = byVol.get(v)![i]
-    if (c) cards.push({ ...c, no: cards.length + 1 })
+    if (c) cards.push(c)
   }
 const latestVol = Math.max(...volumes)
-const pad = (n: number) => String(n).padStart(2, '0')
 
 function matches(c: Card, q: string) {
   if (!q) return true
@@ -29,12 +45,16 @@ function matches(c: Card, q: string) {
     .every((w) => hay.includes(w))
 }
 
+const randomCard = () => cards[Math.floor(Math.random() * cards.length)]
+
 export default function App() {
   const [query, setQuery] = useState('')
-  const [heroId, setHeroId] = useState(cards.find((c) => c.title === 'Annoy-to-Joy')?.id ?? cards[0].id)
+  // Start on a different card every visit rather than always dealing the same one.
+  const [heroId, setHeroId] = useState(() => randomCard().id)
   const [openId, setOpenId] = useState<string | null>(null)
   const [origin, setOrigin] = useState<HTMLElement | null>(null)
   const [suggesting, setSuggesting] = useState(false)
+  const [about, setAbout] = useState(false)
 
   const hero = cards.find((c) => c.id === heroId)!
   const visible = useMemo(() => cards.filter((c) => matches(c, query.trim())), [query])
@@ -66,19 +86,28 @@ export default function App() {
     setOpenId(id)
   }
   const closeSuggest = useCallback(() => setSuggesting(false), [])
+  const closeAbout = useCallback(() => setAbout(false), [])
 
   return (
     <>
       <main id="top">
         <section className="hero">
-          <h1 className="hero-title">The Little Book of Joy</h1>
-          <p className="hero-sub">A crowdsourced deck of small ideas to bring joy into the classroom.</p>
+          <h1 className="hero-title">Joy Cards</h1>
+          <p className="hero-sub">A crowdsourced collection of tiny ways to bring joy into teaching and learning.</p>
           <div className="hero-actions">
-            <a className="btn-dark" href="#cards">
-              Browse the cards
-            </a>
-            <a className="btn-outline" href="#" onClick={(e) => e.preventDefault()}>
-              Get the deck
+            {/* The PDF download is the primary action. If PDF_URL is ever emptied the
+                slot falls back to browsing, so the hero never ships a dead button. */}
+            {PDF_URL ? (
+              <a className="btn-glass btn-glass-solid" href={PDF_URL} download>
+                Download the PDF
+              </a>
+            ) : (
+              <a className="btn-glass btn-glass-solid" href="#cards">
+                Browse the cards
+              </a>
+            )}
+            <a className="btn-glass" href={BUY_URL} target="_blank" rel="noreferrer">
+              Buy the books
             </a>
           </div>
           <p className="hero-editor">Edited by Eugene Korsunskiy</p>
@@ -88,25 +117,22 @@ export default function App() {
 
         <section className="cards" id="cards">
           <div className="cards-head">
-            <h2 className="cards-title">Joy Card Library</h2>
-            <div className="cards-tools">
-              <label className="search">
-                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                  <path d="M15.5 15.5 L21 21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                </svg>
-                <input
-                  type="search"
-                  placeholder="Search the cards…"
-                  aria-label="Search the cards"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </label>
-              <button className="btn-dark btn-sm" onClick={() => setSuggesting(true)}>
-                Suggest a Joy Card
-              </button>
-            </div>
+            <label className="search">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                <path d="M15.5 15.5 L21 21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+              <input
+                type="search"
+                placeholder="Search the cards…"
+                aria-label="Search the cards"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </label>
+            <button className="btn-dark btn-sm" onClick={() => setSuggesting(true)}>
+              Suggest a Joy Card
+            </button>
           </div>
 
           {visible.length > 0 && (
@@ -114,7 +140,6 @@ export default function App() {
               {visible.map((c) => (
                 <button key={c.id} className="tile" data-vol={c.vol} onClick={(e) => openCard(c.id, e)}>
                   <span className="tile-art">
-                    <span className="eyebrow tile-no">NO. {pad(c.no)}</span>
                     <Illustration src={c.image} className="tile-illo" />
                   </span>
                   <span className="tile-meta">
@@ -142,15 +167,49 @@ export default function App() {
       </main>
 
       <footer className="footer">
-        <span className="wordmark wordmark-sm">joy cards</span>
-        <span className="footer-mid">Vol. 1–{latestVol} · Edited by Eugene Korsunskiy</span>
-        <a href="#" onClick={(e) => e.preventDefault()}>
-          Get a physical copy here
+        <p className="footer-line">
+          A project by the{' '}
+          <a href="https://joylab.dartmouth.edu/" target="_blank" rel="noreferrer">
+            Joy Lab
+          </a>{' '}
+          at{' '}
+          <a href="https://www.dartmouth.edu/" target="_blank" rel="noreferrer">
+            Dartmouth College
+          </a>
+          . Edited by Eugene Korsunskiy. Vol. 1–{latestVol}.
+        </p>
+        <p className="footer-line">
+          Site by{' '}
+          <a href="https://ellisonhuang.com/" target="_blank" rel="noreferrer">
+            Ellie Huang
+          </a>
+          .{' '}
+          <button className="footer-link" onClick={() => setAbout(true)}>
+            About this project
+          </button>
+        </p>
+        <a
+          className="footer-cc"
+          href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+          target="_blank"
+          rel="license noreferrer"
+        >
+          <span>
+            Licensed under Creative Commons <span className="footer-cc-name">BY-NC-SA 4.0</span>
+          </span>
         </a>
       </footer>
 
-      {open && <CardDetail card={open} total={cards.length} onClose={close} onStep={step} origin={origin} />}
-      {suggesting && <SuggestModal nextNo={cards.length + 1} onClose={closeSuggest} />}
+      {open && <CardDetail card={open} onClose={close} onStep={step} origin={origin} />}
+      {suggesting && <SuggestModal onClose={closeSuggest} />}
+      {about && <AboutModal buyUrl={BUY_URL} pdfUrl={PDF_URL} onClose={closeAbout} />}
+
+      {DevTools && (
+        <Suspense fallback={null}>
+          <DevTools />
+        </Suspense>
+      )}
     </>
   )
 }
+

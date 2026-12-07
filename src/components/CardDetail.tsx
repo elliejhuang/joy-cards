@@ -6,16 +6,13 @@ import { flipOpen } from '../flipOpen'
 
 type Props = {
   card: Card
-  total: number
   onClose: () => void
   onStep: (dir: 1 | -1) => void
   /** The card element that was clicked; null when opened from the keyboard (no animation). */
   origin: HTMLElement | null
 }
 
-const pad = (n: number) => String(n).padStart(2, '0')
-
-export function CardDetail({ card, total, onClose, onStep, origin }: Props) {
+export function CardDetail({ card, onClose, onStep, origin }: Props) {
   // Arrow keys flip through the deck without closing the overlay.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -64,38 +61,34 @@ export function CardDetail({ card, total, onClose, onStep, origin }: Props) {
 
       <div className="detail-inner" ref={innerRef} data-vol={card.vol}>
         <div className="detail-art">
-          <div className="eyebrow detail-no">
-            NO. {pad(card.no)} / {pad(total)}
+          <div className="detail-no">
+            Vol. {card.vol} · No. {card.no}
           </div>
           <Illustration src={card.image} className="detail-illo" />
-          <div className="detail-vol">
-            Joy Cards ✦ Vol. {card.vol}
-            <span>Edited by Eugene Korsunskiy</span>
-          </div>
         </div>
 
         <div className="detail-body">
           <header className="detail-head">
             <h2 className="detail-title">{card.title}</h2>
-            <p className="detail-by">Contributed by {card.author}</p>
+            <p className="detail-by">{card.author}</p>
           </header>
 
           <div className="detail-cols">
             <section className="detail-col detail-col-main">
-              <h3 className="eyebrow">Instructions</h3>
+              <h3 className="subhead">Instructions</h3>
               {card.instructions.map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
             </section>
             <div className="detail-col detail-col-side">
               <section>
-                <h3 className="eyebrow">Benefits</h3>
+                <h3 className="subhead">Benefits</h3>
                 {card.benefits.map((p, i) => (
                   <p key={i}>{p}</p>
                 ))}
               </section>
               <section>
-                <h3 className="eyebrow">Pro tips</h3>
+                <h3 className="subhead">Pro tips</h3>
                 {card.tips.map((p, i) => (
                   <p key={i}>{p}</p>
                 ))}

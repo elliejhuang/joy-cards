@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type CSSProperties, type FormEvent } from 'react'
 import { Modal } from './Modal'
 
 export type Suggestion = {
@@ -13,18 +13,64 @@ export type Suggestion = {
 const EMPTY: Suggestion = { title: '', name: '', instructions: '', benefits: '', tips: '', email: '' }
 const STORAGE_KEY = 'joy-cards:suggestions'
 
+/** Offered on the confirmation screen, and as a fallback route in if a send fails. */
+const CONTACT_EMAIL = 'Eugene.Korsunskiy@dartmouth.edu'
+
 /**
- * No backend yet: submissions are kept in this browser's localStorage
- * (and logged) so the flow is testable end to end.
+ * Real card names, so the hint shows the register we're asking for rather than
+ * describing it. Quoted so the commas inside "Cheer In, Clap Out" read as part of that
+ * title rather than as separators between three items.
  */
-function saveSuggestion(s: Suggestion) {
-  const prev = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') as unknown[]
-  localStorage.setItem(STORAGE_KEY, JSON.stringify([...prev, { ...s, submittedAt: new Date().toISOString() }]))
-  console.info('[joy-cards] suggestion saved locally', s)
+const TITLE_HINT = 'e.g. “Cheer In, Clap Out” · “Class Pet” · “Collaborative Poem”'
+
+const ENDPOINT = import.meta.env.VITE_SHEET_ENDPOINT as string | undefined
+const SECRET = import.meta.env.VITE_SHEET_SECRET as string | undefined
+
+/** Always keep a local copy, so a submission is never lost to a failed request. */
+function keepLocally(s: Suggestion, sent: boolean) {
+  try {
+    const prev = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') as unknown[]
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...prev, { ...s, sent, submittedAt: new Date().toISOString() }]))
+  } catch {
+    /* private browsing, quota — not worth failing the submission over */
+  }
 }
 
-export function SuggestModal({ nextNo, onClose }: { nextNo: number; onClose: () => void }) {
-  const [step, setStep] = useState<1 | 2>(1)
+/**
+ * Posts to the Apps Script web app bound to the Joy Cards sheet, which appends a row
+ * to its Submissions tab. See scripts/sheet-endpoint.gs for the script and setup.
+ *
+ * Sent as text/plain on purpose: that makes it a CORS "simple request", so the browser
+ * skips the preflight OPTIONS that Apps Script cannot answer. The body is still JSON.
+ */
+async function sendSuggestion(s: Suggestion): Promise<boolean> {
+  if (!ENDPOINT) {
+    keepLocally(s, false)
+    console.warn('[joy-cards] VITE_SHEET_ENDPOINT is not set — submission kept in this browser only', s)
+    return false
+  }
+  try {
+    const res = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(SECRET ? { ...s, secret: SECRET } : s),
+      redirect: 'follow', // Apps Script answers with a 302 to its own result URL
+    })
+    const ok = res.ok && ((await res.json().catch(() => ({ ok: res.ok }))) as { ok?: boolean }).ok !== false
+    keepLocally(s, ok)
+    return ok
+  } catch (err) {
+    console.error('[joy-cards] submission failed', err)
+    keepLocally(s, false)
+    return false
+  }
+}
+
+export function SuggestModal({ onClose }: { onClose: () => void }) {
+  // 1: write the card · 2: leave an email · 3: confirmation that it actually went through
+  const [step, setStep] = useState<1 | 2 | 3>(1)
+  const [sending, setSending] = useState(false)
+  const [failed, setFailed] = useState(false)
   const [form, setForm] = useState<Suggestion>(EMPTY)
   const set = (k: keyof Suggestion) => (e: { target: { value: string } }) =>
     setForm((f) => ({ ...f, [k]: e.target.value }))
@@ -36,30 +82,33 @@ export function SuggestModal({ nextNo, onClose }: { nextNo: number; onClose: () 
     e.preventDefault()
     if (canContinue) setStep(2)
   }
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!emailOk) return
-    saveSuggestion(form)
-    onClose()
+    if (!emailOk || sending) return
+    setSending(true)
+    const ok = await sendSuggestion(form)
+    setSending(false)
+    setFailed(!ok)
+    setStep(3)
   }
 
   return (
-    <Modal onClose={onClose} label="Suggest a Joy Card" className="suggest">
+    <Modal onClose={onClose} label="Suggest a Joy Card" className={step === 3 ? 'suggest suggest-done' : 'suggest'}>
       {step === 1 ? (
         <form className="suggest-form" onSubmit={next}>
           <div className="suggest-head">
             <div className="suggest-head-main">
-              <div className="eyebrow eyebrow-wide">NO. {nextNo}</div>
+              <div className="subhead">Name your card</div>
               <input
                 className="field field-title"
-                placeholder="Name your card"
+                placeholder={TITLE_HINT}
                 aria-label="Card name"
                 value={form.title}
                 onChange={set('title')}
                 autoFocus
               />
               <label className="byline">
-                Contributed by
+                <span className="byline-label">Your name</span>
                 <input className="well well-name" placeholder="Your name" value={form.name} onChange={set('name')} />
               </label>
             </div>
@@ -72,24 +121,29 @@ export function SuggestModal({ nextNo, onClose }: { nextNo: number; onClose: () 
 
           <div className="suggest-fields">
             <label className="stack stack-main">
-              <span className="eyebrow">Instructions</span>
+              <span className="subhead">Instructions</span>
               <textarea
                 className="well well-lg"
-                placeholder="What do you do, step by step? Keep it short and specific."
+                placeholder="Write as if you’re making a recipe that someone can follow to recreate this activity. Make sure to include details about what supplies someone needs to have on hand in order to make this happen."
                 value={form.instructions}
                 onChange={set('instructions')}
               />
             </label>
             <div className="stack stack-side">
               <label className="stack">
-                <span className="eyebrow">Benefits</span>
-                <textarea className="well well-sm" placeholder="Why does it help?" value={form.benefits} onChange={set('benefits')} />
-              </label>
-              <label className="stack stack-gap">
-                <span className="eyebrow">Pro tips</span>
+                <span className="subhead">Benefits</span>
                 <textarea
                   className="well well-sm"
-                  placeholder="Variations or things to watch for"
+                  placeholder="What are some benefits to students, teachers, community, or others? Why should someone try this?"
+                  value={form.benefits}
+                  onChange={set('benefits')}
+                />
+              </label>
+              <label className="stack stack-gap">
+                <span className="subhead">Pro tips</span>
+                <textarea
+                  className="well well-sm"
+                  placeholder="Got any thoughts about possible variations, suggested timing, or any other details to keep in mind?"
                   value={form.tips}
                   onChange={set('tips')}
                 />
@@ -107,12 +161,13 @@ export function SuggestModal({ nextNo, onClose }: { nextNo: number; onClose: () 
             </button>
           </div>
         </form>
-      ) : (
+      ) : step === 2 ? (
         <form className="suggest-form" onSubmit={submit}>
-          <div className="thanks">
-            <Unicorn />
-            <h2 className="thanks-title">Thank you for submitting!</h2>
-            <p className="thanks-sub">Eugene will reach out with further details. What's a good email to reach you at?</p>
+          {/* No unicorn on this step — it belongs to the celebration — so the block
+              left-aligns rather than floating centred around nothing. */}
+          <div className="thanks thanks-start">
+            <h2 className="thanks-title">One last thing</h2>
+            <p className="thanks-sub">Eugene will reach out with further details. What’s a good email to reach you at?</p>
             <input
               className="field field-email"
               type="email"
@@ -132,13 +187,113 @@ export function SuggestModal({ nextNo, onClose }: { nextNo: number; onClose: () 
               <Dots filled={2} />
               <span>Step 2 of 2</span>
             </div>
-            <button className="btn-pink" type="submit" disabled={!emailOk}>
-              Submit your card
+            <button className="btn-pink" type="submit" disabled={!emailOk || sending}>
+              {sending ? 'Sending…' : 'Submit your card'}
             </button>
           </div>
         </form>
+      ) : failed ? (
+        <div className="suggest-form">
+          <div className="thanks">
+            <Warn />
+            <h2 className="thanks-title">That didn’t go through</h2>
+            <p className="thanks-sub">
+              Something went wrong sending <strong>“{form.title.trim()}”</strong>. Nothing was lost — it’s saved in this
+              browser, so you can try again in a moment. If it keeps failing, send it to{' '}
+              <a className="thanks-link" href={`mailto:${CONTACT_EMAIL}`}>
+                {CONTACT_EMAIL}
+              </a>
+              .
+            </p>
+          </div>
+
+          <div className="suggest-foot suggest-foot-end">
+            <button className="btn-soft" type="button" onClick={() => setStep(2)}>
+              Try again
+            </button>
+            <button className="btn-pink" type="button" onClick={onClose} autoFocus>
+              Done
+            </button>
+          </div>
+        </div>
+      ) : (
+        /* The celebration. No footer buttons by design — the only way out is the X,
+           so the screen stays a moment of arrival rather than another form step. */
+        <div className="suggest-form celebrate">
+          <Confetti />
+          <button type="button" className="icon-btn celebrate-close" onClick={onClose} aria-label="Close" autoFocus>
+            ×
+          </button>
+          <div className="thanks">
+            <Unicorn />
+            <h2 className="thanks-title">Joy Card submitted!</h2>
+            <p className="thanks-sub">Thank you for submitting :) Eugene will be in touch with further details.</p>
+            {/* nowrap on the whole line: Eugene asked for it to hold one line, and the
+                address is the part that must not break across two. */}
+            <p className="thanks-fine">
+              In the meantime, reach out to{' '}
+              <a className="thanks-link" href={`mailto:${CONTACT_EMAIL}`}>
+                {CONTACT_EMAIL}
+              </a>{' '}
+              with any questions.
+            </p>
+          </div>
+        </div>
       )}
     </Modal>
+  )
+}
+
+function Warn() {
+  return (
+    <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
+      <circle cx="48" cy="48" r="38" fill="#E5238C" fillOpacity="0.12" />
+      <path d="M48 29 V52" fill="none" stroke="#E5238C" strokeWidth="5.5" strokeLinecap="round" />
+      <circle cx="48" cy="64" r="3.4" fill="#E5238C" />
+    </svg>
+  )
+}
+
+const CONFETTI_COLOURS = ['#E5238C', '#C9A7F5', '#7A3FD4', '#B9F0EC', '#FFC8E4', '#FFD166']
+
+/**
+ * Falls once behind the celebration. Deterministic rather than random so the piece
+ * positions are stable across re-renders, and purely decorative, so it's hidden from
+ * assistive tech and skipped entirely under prefers-reduced-motion (handled in CSS).
+ */
+function Confetti() {
+  const pieces = Array.from({ length: 44 }, (_, i) => {
+    // Cheap hash: spreads the pieces without clustering the way i % n would.
+    const h = (i * 2654435761) % 1000
+    return {
+      left: (i * 100) / 44 + ((h % 23) / 23) * 2.2,
+      delay: ((h % 37) / 37) * 2.4,
+      duration: 2.6 + ((h % 29) / 29) * 2.2,
+      drift: ((h % 17) / 17) * 60 - 30,
+      spin: 360 + ((h % 13) / 13) * 540,
+      colour: CONFETTI_COLOURS[i % CONFETTI_COLOURS.length],
+      round: i % 3 === 0,
+    }
+  })
+  return (
+    <div className="confetti" aria-hidden="true">
+      {pieces.map((p, i) => (
+        <span
+          key={i}
+          className={p.round ? 'confetti-bit is-round' : 'confetti-bit'}
+          style={
+            {
+              left: `${p.left}%`,
+              background: p.colour,
+              animationDelay: `${p.delay}s`,
+              animationDuration: `${p.duration}s`,
+              '--drift': `${p.drift}px`,
+              '--spin': `${p.spin}deg`,
+            } as CSSProperties
+          }
+        />
+      ))}
+    </div>
   )
 }
 
