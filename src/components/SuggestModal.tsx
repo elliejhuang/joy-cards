@@ -18,10 +18,13 @@ const CONTACT_EMAIL = 'Eugene.Korsunskiy@dartmouth.edu'
 
 /**
  * Real card names, so the hint shows the register we're asking for rather than
- * describing it. Quoted so the commas inside "Cheer In, Clap Out" read as part of that
- * title rather than as separators between three items.
+ * describing it. Quoted and comma-separated; the quotes are what keep the comma inside
+ * "Cheer In, Clap Out" from reading as a fourth item. Short titles on purpose — the
+ * hint is set large to suit the field, so it has to earn its width.
  */
-const TITLE_HINT = 'e.g. “Cheer In, Clap Out” · “Class Pet” · “Collaborative Poem”'
+const TITLE_HINT = 'e.g. “Class Pet”, “Road Trip”, “Cheer In, Clap Out”'
+/** Two examples for phone widths, where three would overflow the field and clip. */
+const TITLE_HINT_SHORT = 'e.g. “Class Pet”, “Road Trip”'
 
 const ENDPOINT = import.meta.env.VITE_SHEET_ENDPOINT as string | undefined
 const SECRET = import.meta.env.VITE_SHEET_SECRET as string | undefined
@@ -99,14 +102,25 @@ export function SuggestModal({ onClose }: { onClose: () => void }) {
           <div className="suggest-head">
             <div className="suggest-head-main">
               <div className="subhead">Name your card</div>
-              <input
-                className="field field-title"
-                placeholder={TITLE_HINT}
-                aria-label="Card name"
-                value={form.title}
-                onChange={set('title')}
-                autoFocus
-              />
+              {/* The hint is a real element, not a ::placeholder. A placeholder is laid
+                  out on the input's own 38px line box, so smaller hint text sits visibly
+                  low in the field, and ::placeholder ignores line-height — there is no
+                  way to re-centre it. This centres exactly. */}
+              <div className="field-wrap">
+                <input
+                  className="field field-title"
+                  aria-label="Card name"
+                  value={form.title}
+                  onChange={set('title')}
+                  autoFocus
+                />
+                {form.title === '' && (
+                  <span className="field-hint" aria-hidden="true">
+                    <span className="hint-long">{TITLE_HINT}</span>
+                    <span className="hint-short">{TITLE_HINT_SHORT}</span>
+                  </span>
+                )}
+              </div>
               <label className="byline">
                 <span className="byline-label">Your name</span>
                 <input className="well well-name" placeholder="Your name" value={form.name} onChange={set('name')} />
