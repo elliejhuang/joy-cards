@@ -719,9 +719,11 @@ p {
 .footer {
   position: relative;
   margin-top: 80px;
-  /* Tall on purpose: the top fade needs room to resolve, and the extra height is all
-     sky above the sticker, which is how the sketch frames it. */
-  padding: 200px 24px 72px;
+  /* The fade still runs its full 300px, but the sticker now starts inside it rather
+     than below it — the painting is only part-way up to strength behind its top edge,
+     which Eugene asked for. The sticker itself is above the mask, so it stays fully
+     opaque; what changes is how much sky sits over it. */
+  padding: 104px 24px 72px;
   overflow: clip;
   display: flex;
   flex-direction: column;
@@ -878,7 +880,7 @@ p {
 
 @media (max-width: 640px) {
   .footer {
-    padding: 120px 20px 48px;
+    padding: 72px 20px 48px;
     gap: 26px;
   }
   /* Stacked: wrapping the two groups into one run left "Suggest a card" sharing a
