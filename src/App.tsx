@@ -155,12 +155,6 @@ export default function App() {
           )}
         </section>
 
-        <section className="cta">
-          <h2 className="cta-title">Have a Joy Card idea?</h2>
-          <button className="btn-dark btn-sm" onClick={() => setSuggesting(true)}>
-            Suggest one here
-          </button>
-        </section>
       </main>
 
       {/* Sketch E from the footer explorations: the Joy Lab sticker at full size on
@@ -192,6 +186,13 @@ export default function App() {
           </a>
           .
         </p>
+
+        <div className="footer-ask">
+          <p className="footer-ask-line">Have an idea for a card?</p>
+          <button className="btn-pink" onClick={() => setSuggesting(true)}>
+            Suggest a card
+          </button>
+        </div>
 
         <div className="footer-row">
           <div className="footer-links">

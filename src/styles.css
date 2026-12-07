@@ -374,8 +374,9 @@ p {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  /* Enough that the two glows read as two lit objects rather than one wash. */
-  gap: 22px;
+  /* Closer than they were: with the glow gone there is nothing to keep apart, and
+     a tight pair reads as one choice with two answers rather than two separate ones. */
+  gap: 12px;
   margin-top: 22px;
 }
 
@@ -709,22 +710,7 @@ p {
 
 /* ---------- CTA + footer ---------- */
 
-.cta {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-  margin: 80px auto 0;
-  padding-inline: 24px;
-  text-align: center;
-}
 
-.cta-title {
-  font-size: 36px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 44px;
-}
 
 /* ===== Footer — Sketch E: big Joy Lab sticker on the painted field =====
    Full-bleed, unlike the rest of the page: the painting wants the whole width, and
@@ -796,6 +782,25 @@ p {
   color: var(--muted);
 }
 
+/* The one place on the page that asks for a card, now that the standalone CTA band
+   above the footer is gone. */
+.footer-ask {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.footer-ask-line {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+  color: var(--ink);
+}
+
 .footer-row {
   position: relative;
   width: min(1200px, 100%);
@@ -836,14 +841,10 @@ p {
 
 .footer-blurb a,
 .footer-meta a {
-  color: inherit;
+  color: var(--pink);
   text-decoration: underline;
   text-underline-offset: 2px;
   text-decoration-thickness: 1px;
-}
-
-.footer-blurb a {
-  color: var(--pink);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1077,12 +1078,6 @@ p {
 .suggest {
   width: min(1180px, 100%);
   height: min(720px, 100%);
-}
-
-/* The confirmation step has a few lines in it — let the dialog shrink to them
-   instead of leaving the form's height as empty white space. */
-.suggest-done {
-  height: auto;
 }
 
 .suggest-form {

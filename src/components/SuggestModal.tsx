@@ -97,8 +97,11 @@ export function SuggestModal({ onClose }: { onClose: () => void }) {
     setStep(3)
   }
 
+  // Every step is the same box, the celebration included — it used to shrink to its
+  // own content, which made the last screen of the flow a different object from the
+  // four before it.
   return (
-    <Modal onClose={onClose} label="Suggest a Joy Card" className={step === 3 ? 'suggest suggest-done' : 'suggest'}>
+    <Modal onClose={onClose} label="Suggest a Joy Card" className="suggest">
       {step === 1 ? (
         <form className="suggest-form" onSubmit={next}>
           <div className="suggest-head">
