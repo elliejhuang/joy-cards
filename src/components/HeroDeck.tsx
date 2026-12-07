@@ -4,22 +4,28 @@ import { Illustration } from './Illustration'
 
 const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)'
 /**
- * One symmetric curve for both halves of the shuffle: out to the apex, then back.
- * Chaining three different easings (a springy lift, then ease-out, then ease-in-out)
- * made the card change speed abruptly at each handoff — the velocity discontinuity that
- * read as "not smooth". With the same curve mirrored either side of the apex, the card
- * eases to a stop as it reaches the far point and eases away from it on the return, so
- * the whole path is one continuous gesture.
+ * One curve, mirrored either side of the apex, for the whole shuffle. Chaining several
+ * different easings made the card change speed abruptly at each handoff — the velocity
+ * discontinuity that reads as "not smooth". With the same curve both ways the card eases
+ * to a stop as it clears the deck and eases away again on the way down, so the lift and
+ * the return are one continuous gesture.
  */
-const EASE_ARC = 'cubic-bezier(0.37, 0, 0.26, 1)'
-// Where the *bottom* card of the deck sits (matches --bottom in CSS). The shuffled card
-// travels past the back card at --behind to land here, at the back of the deck. Same
-// transform-function order as the keyframes below, so the shapes interpolate as
-// functions rather than going through matrix decomposition.
-const BOTTOM = 'translate(2%, 13.5%) rotate(-4.6deg) scale(0.955)'
+const EASE_ARC = 'cubic-bezier(0.33, 0, 0.2, 1)'
+/**
+ * The apex: lifted up and clear of the deck, the way the reference clip does it — the
+ * card comes straight off the top of the stack rather than swinging out sideways. Biased
+ * a little to the left so it clears the fan instead of hiding the card beneath it, and
+ * held under a full card-height so it never reaches the buttons above the deck.
+ */
+const APEX = 'translate(-16%, -56%) rotate(-7deg) scale(1.04)'
+// Where the deepest card of the deck sits (matches --slot3 in CSS). The shuffled card
+// travels past every other layer to land here. Same transform-function order as the
+// keyframes below, so the shapes interpolate as functions rather than going through
+// matrix decomposition.
+const SLOT3 = 'translate(-1.6%, 8.4%) rotate(-6deg) scale(0.946)'
 // A card off the deck casts a shadow; one lying in the deck does not.
 const SHADOW_FLAT = '0 0 0 rgb(36 9 63 / 0)'
-const SHADOW_LIFTED = '0 24px 44px -18px rgb(36 9 63 / 0.38)'
+const SHADOW_LIFTED = '0 30px 52px -20px rgb(36 9 63 / 0.42)'
 
 function Face({ card }: { card: Card }) {
   return (
@@ -40,9 +46,9 @@ function Face({ card }: { card: Card }) {
  * slid back in *underneath* everything to become the new bottom card. Driven by WAAPI so
  * each one runs independently — rapid shuffles never restart or snap.
  *
- * The z-index steps are what sell it. It stays above the deck (4) for the trip out, then
- * snaps to 0 for the trip back, so the return visibly passes *under* the back card, and
- * it comes to rest at --bottom on top of .stack-bottom, which carries the same colour —
+ * The z-index steps are what sell it. It stays above the deck (5) for the lift, then
+ * snaps to 0 for the descent, so the card drops behind every layer of the fan, and
+ * it comes to rest at --slot3 on top of .stack-slot3, which carries the same colour —
  * so when this element is removed the deck is already showing the right thing.
  */
 function LeavingCard({ card, onDone }: { card: Card; onDone: () => void }) {
@@ -58,27 +64,15 @@ function LeavingCard({ card, onDone }: { card: Card; onDone: () => void }) {
     // what keeps the rotation reading as a pivot instead of a skew.
     const anim = el.animate(
       [
-        { transform: 'translate(0%, 0%) rotate(0deg) scale(1)', boxShadow: SHADOW_FLAT, zIndex: 4, easing: EASE_ARC },
-        // The apex: swung clear of the deck and barely moving, which is what lets the
-        // return leave from a standstill instead of snapping into a new direction.
-        {
-          transform: 'translate(58%, -5%) rotate(8.5deg) scale(1.02)',
-          boxShadow: SHADOW_LIFTED,
-          zIndex: 4,
-          offset: 0.5,
-          easing: 'steps(1, end)',
-        },
-        // Same pose, now behind the deck: the trip home passes underneath it.
-        {
-          transform: 'translate(58%, -5%) rotate(8.5deg) scale(1.02)',
-          boxShadow: SHADOW_LIFTED,
-          zIndex: 0,
-          offset: 0.502,
-          easing: EASE_ARC,
-        },
-        { transform: BOTTOM, boxShadow: SHADOW_FLAT, zIndex: 0 },
+        { transform: 'translate(0%, 0%) rotate(0deg) scale(1)', boxShadow: SHADOW_FLAT, zIndex: 5, easing: EASE_ARC },
+        // Clear of the deck and barely moving, so the descent leaves from a standstill
+        // rather than snapping into a new direction.
+        { transform: APEX, boxShadow: SHADOW_LIFTED, zIndex: 5, offset: 0.46, easing: 'steps(1, end)' },
+        // Same pose, now behind every layer: the card drops *through* the deck to the back.
+        { transform: APEX, boxShadow: SHADOW_LIFTED, zIndex: 0, offset: 0.462, easing: EASE_ARC },
+        { transform: SLOT3, boxShadow: SHADOW_FLAT, zIndex: 0 },
       ],
-      { duration: 820, fill: 'forwards' },
+      { duration: 880, fill: 'forwards' },
     )
     anim.onfinish = () => done.current()
     return () => anim.cancel()
@@ -109,10 +103,12 @@ export function HeroDeck({ hero, onOpen, onShuffle }: Props) {
   return (
     <>
       <div className="stack-wrap">
-        {/* Three layers, alternating colour down the deck: the bottom card is the same
-            volume as the front one, so the deck reads pink / purple / pink. */}
-        <div className="stack-back stack-bottom" data-vol={hero.vol} />
-        <div className="stack-back stack-behind" data-vol={behindVol} />
+        {/* Four layers, fanned left and right rather than stepping straight down, and
+            alternating colour: pink / purple / pink / purple. Rendered deepest-first so
+            DOM order already matches the stacking order. */}
+        <div className="stack-back stack-slot3" data-vol={behindVol} />
+        <div className="stack-back stack-slot2" data-vol={hero.vol} />
+        <div className="stack-back stack-slot1" data-vol={behindVol} />
         {leaving.map(({ key, card }) => (
           <LeavingCard key={key} card={card} onDone={() => setLeaving((l) => l.filter((x) => x.key !== key))} />
         ))}

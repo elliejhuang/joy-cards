@@ -25,6 +25,8 @@ const CONTACT_EMAIL = 'Eugene.Korsunskiy@dartmouth.edu'
 const TITLE_HINT = 'e.g. “Class Pet”, “Road Trip”, “Cheer In, Clap Out”'
 /** Two examples for phone widths, where three would overflow the field and clip. */
 const TITLE_HINT_SHORT = 'e.g. “Class Pet”, “Road Trip”'
+/** One example for the narrowest phones, where even two run past the field's edge. */
+const TITLE_HINT_MIN = 'e.g. “Class Pet”'
 
 const ENDPOINT = import.meta.env.VITE_SHEET_ENDPOINT as string | undefined
 const SECRET = import.meta.env.VITE_SHEET_SECRET as string | undefined
@@ -118,6 +120,7 @@ export function SuggestModal({ onClose }: { onClose: () => void }) {
                   <span className="field-hint" aria-hidden="true">
                     <span className="hint-long">{TITLE_HINT}</span>
                     <span className="hint-short">{TITLE_HINT_SHORT}</span>
+                    <span className="hint-min">{TITLE_HINT_MIN}</span>
                   </span>
                 )}
               </div>
@@ -127,7 +130,9 @@ export function SuggestModal({ onClose }: { onClose: () => void }) {
               </label>
             </div>
             <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
-              ×
+              <svg width="18" height="18" viewBox="0 0 20 20">
+                <path d="M4 4 L16 16 M16 4 L4 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+              </svg>
             </button>
           </div>
 
@@ -153,7 +158,7 @@ export function SuggestModal({ onClose }: { onClose: () => void }) {
                   onChange={set('benefits')}
                 />
               </label>
-              <label className="stack stack-gap">
+              <label className="stack">
                 <span className="subhead">Pro tips</span>
                 <textarea
                   className="well well-sm"
@@ -236,7 +241,9 @@ export function SuggestModal({ onClose }: { onClose: () => void }) {
         <div className="suggest-form celebrate">
           <Confetti />
           <button type="button" className="icon-btn celebrate-close" onClick={onClose} aria-label="Close" autoFocus>
-            ×
+            <svg width="18" height="18" viewBox="0 0 20 20">
+              <path d="M4 4 L16 16 M16 4 L4 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+            </svg>
           </button>
           <div className="thanks">
             <Unicorn />

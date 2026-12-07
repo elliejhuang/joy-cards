@@ -176,7 +176,8 @@ p {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
+  /* One rounding across every button on the site, matching the hero pair. */
+  border-radius: 16px;
   font-weight: 600;
   white-space: nowrap;
   transition:
@@ -196,6 +197,10 @@ p {
 .btn-dark {
   background: var(--ink);
   color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 1px 2px rgb(36 9 63 / 0.18),
+    0 4px 10px -6px rgb(36 9 63 / 0.4);
   font-size: 17px;
   line-height: 22px;
   padding: 15px 30px;
@@ -203,7 +208,12 @@ p {
 
 .btn-outline {
   background: #fff;
-  border: 1.5px solid #e7c6dd;
+  border: none;
+  box-shadow:
+    inset 0 0 0 1px rgb(36 9 63 / 0.1),
+    inset 0 -1px 0 rgb(36 9 63 / 0.06),
+    0 1px 2px rgb(36 9 63 / 0.08),
+    0 4px 10px -6px rgb(36 9 63 / 0.2);
   font-size: 17px;
   line-height: 22px;
   padding: 13.5px 28.5px;
@@ -226,11 +236,11 @@ p {
    Reduced motion is handled globally, which kills these transitions outright (§14). */
 .btn-glass {
   border-radius: 16px;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  line-height: 22px;
-  padding: 15px 28px;
+  line-height: 20px;
+  padding: 12px 22px;
   color: var(--plum);
   background: #fff;
   box-shadow:
@@ -244,16 +254,9 @@ p {
     box-shadow 160ms ease;
 }
 
-/* The primary of the pair. */
-.btn-glass-solid {
-  color: #fff;
-  background: var(--pink);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.22),
-    inset 0 -1px 0 rgb(36 9 63 / 0.12),
-    0 1px 2px rgb(176 24 112 / 0.18),
-    0 4px 10px -6px rgb(176 24 112 / 0.34);
-}
+/* Both hero buttons now carry the same weight: two equal invitations rather than a
+   primary and a runner-up, which is what Eugene asked for. .btn-glass-solid is kept as
+   a hook so one can be promoted again without touching the markup. */
 
 @media (hover: hover) and (pointer: fine) {
   .btn-glass:hover {
@@ -263,14 +266,6 @@ p {
       inset 0 -1px 0 rgb(36 9 63 / 0.06),
       0 1px 2px rgb(36 9 63 / 0.1),
       0 6px 14px -6px rgb(36 9 63 / 0.26);
-  }
-  .btn-glass-solid:hover {
-    background: var(--pink-deep);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.22),
-      inset 0 -1px 0 rgb(36 9 63 / 0.12),
-      0 1px 2px rgb(176 24 112 / 0.2),
-      0 6px 14px -6px rgb(176 24 112 / 0.4);
   }
 }
 
@@ -290,6 +285,11 @@ p {
 .btn-pink {
   background: var(--pink);
   color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 rgb(36 9 63 / 0.12),
+    0 1px 2px rgb(176 24 112 / 0.18),
+    0 4px 10px -6px rgb(176 24 112 / 0.34);
   font-size: 17px;
   font-weight: 700;
   height: 52px;
@@ -304,24 +304,38 @@ p {
 
 .btn-soft {
   background: var(--soft);
+  box-shadow:
+    inset 0 0 0 1px rgb(36 9 63 / 0.08),
+    0 1px 2px rgb(36 9 63 / 0.06);
   font-size: 16px;
   font-weight: 700;
   height: 52px;
   padding: 0 20px;
 }
 
+/* A bare X with no disc behind it. The 44px box stays for the tap target even though
+   nothing is drawn around it. */
 .icon-btn {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border-radius: 24px;
-  background: var(--soft);
-  font-size: 22px;
-  font-weight: 700;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  font-size: 26px;
+  font-weight: 400;
   line-height: 1;
-  transition: transform 160ms var(--ease-out);
+  transition:
+    color 160ms ease,
+    transform 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover {
+    color: var(--ink);
+  }
 }
 
 .icon-btn:active {
@@ -388,26 +402,37 @@ p {
   transition: background-color 240ms ease;
 }
 
-/* Three card layers, alternating volume colours down the deck: pink, purple, pink (or
-   purple, pink, purple). The teal sliver that used to sit at the bottom is gone — it
-   read as a different object rather than another card.
-   --behind and --bottom are the second and third slots. A shuffled card travels all the
-   way to --bottom, past the back card, which is what makes it read as going to the back
-   of the deck instead of into the middle of it. */
+/* Four card layers fanned alternately left and right, rather than stepping straight
+   down — a hand-fanned deck rather than a neat pile. Colours alternate pink / purple
+   down the stack; the teal sliver that used to sit at the bottom is gone, since it read
+   as a different object rather than another card.
+   A shuffled card travels all the way to --slot3, past every other layer, which is what
+   makes it read as going to the *back* of the deck rather than into the middle. */
 .stack-wrap {
-  --behind: translate(0.6%, 5%) rotate(-1.5deg) scale(0.985);
-  --bottom: translate(2%, 13.5%) rotate(-4.6deg) scale(0.955);
+  --slot1: translate(-2.6%, 2.8%) rotate(-3.2deg) scale(0.982);
+  --slot2: translate(2.8%, 5.6%) rotate(3.6deg) scale(0.964);
+  --slot3: translate(-1.6%, 8.4%) rotate(-6deg) scale(0.946);
+  /* The new front card rises from slot 1, where it was sitting a moment ago. */
+  --behind: var(--slot1);
 }
 
-.stack-behind {
-  z-index: 1;
-  transform: var(--behind);
+.stack-slot1 {
+  z-index: 3;
+  transform: var(--slot1);
   background: var(--card);
 }
 
-.stack-bottom {
-  z-index: 0;
-  transform: var(--bottom);
+.stack-slot2 {
+  z-index: 2;
+  transform: var(--slot2);
+  background: var(--card);
+}
+
+/* Deliberately 1, not 0: a shuffled card sits at 0 while it drops behind the deck, and
+   a negative z-index there would risk it painting behind the page itself. */
+.stack-slot3 {
+  z-index: 1;
+  transform: var(--slot3);
   background: var(--card);
 }
 
@@ -423,7 +448,7 @@ p {
 }
 
 .hero-card.is-front {
-  z-index: 3;
+  z-index: 4;
   /* Rises from the behind slot as the old top card clears out of the way. */
   animation: rise 440ms var(--ease-out) 110ms backwards;
   transition: transform 220ms var(--ease-out);
@@ -517,7 +542,7 @@ p {
    illustrations get big but the grid turns into a very long single file. 1560px keeps
    three across on a wide display while the tiles stay card-sized. */
 .cards {
-  width: min(1560px, 100% - 48px);
+  width: min(1800px, 100% - 64px);
   margin: 80px auto 0;
   scroll-margin-top: 32px;
 }
@@ -575,7 +600,9 @@ p {
      packed four narrow columns and the drawings came out around 127px tall. A 480px
      minimum gives three columns at roughly the width of the hero card — the same object
      at the same size in both places — and the drawings land near 240px. */
-  grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+  /* min() so the track collapses below 480px on a phone instead of forcing the grid
+     wider than its container and pushing the page sideways. */
+  grid-template-columns: repeat(auto-fill, minmax(min(480px, 100%), 1fr));
   gap: 24px;
 }
 
@@ -609,7 +636,7 @@ p {
   min-height: 0;
   display: grid;
   place-items: center;
-  padding: 16px 16px 2px;
+  padding: 2px 16px 0;
 }
 
 .tile-illo {
@@ -623,7 +650,7 @@ p {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 4px 20px 20px;
+  padding: 2px 20px 16px;
 }
 
 .tile-title {
@@ -637,12 +664,11 @@ p {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  /* Reserve the full two lines so the bylines line up across a row whatever the title
-     length. align-content: end pushes a one-line title to the *bottom* of that box, so
-     it sits tight above the byline (Eugene asked for less space between the two) and
-     the slack falls above the title, beside the illustration, where it reads as nothing.
-     Browsers without align-content on block containers get top alignment, the old look. */
-  min-height: calc(2 * 1.34em);
+  /* No two-line reserve. It was there to keep bylines level across a row, but .tile-meta
+     sits at the bottom of the tile's flex column, so the byline is already anchored to
+     the tile's bottom edge and a second title line grows *upward* into the art instead
+     of pushing the byline down. Measured: byline offset is identical with and without it.
+     Dropping it hands ~27px of height back to the illustration on every one-line tile. */
   align-content: end;
 }
 
@@ -758,6 +784,10 @@ p {
 
 .dialog {
   position: relative;
+  /* A grid item's min-width is auto, so without this the dialog is floored at the
+     widest unbreakable thing inside it (the nowrap title hint) and grows past the
+     phone's screen instead of honouring its own min(1180px, 100%). */
+  min-width: 0;
   background: #fff;
   border-radius: 28px;
   outline: none;
@@ -859,7 +889,6 @@ p {
   top: 28px;
   right: 26px;
   z-index: 1;
-  background: #f4ecf8;
 }
 
 .detail-head {
@@ -929,7 +958,6 @@ p {
   top: 24px;
   right: 24px;
   z-index: 1;
-  background: #f4ecf8;
 }
 
 .about-title {
@@ -962,8 +990,9 @@ p {
 
 /* ---------- Suggest flow ---------- */
 
+/* Matches .detail, so the two big modals are the same object at the same size. */
 .suggest {
-  width: min(800px, 100%);
+  width: min(1180px, 100%);
   height: min(720px, 100%);
 }
 
@@ -1053,7 +1082,8 @@ p {
   pointer-events: none;
 }
 
-.hint-short {
+.hint-short,
+.hint-min {
   display: none;
 }
 
@@ -1066,6 +1096,16 @@ p {
     display: none;
   }
   .hint-short {
+    display: inline;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Two examples still overrun a phone-width field; one fits with room to spare. */
+  .hint-short {
+    display: none;
+  }
+  .hint-min {
     display: inline;
   }
 }
@@ -1121,17 +1161,21 @@ p {
   color: var(--ink);
 }
 
+/* Height comes from the column, not a fixed value — that is what lets it meet the
+   bottom of Pro tips at any dialog height. */
 .well-lg {
-  height: 296px;
+  flex: 1;
+  min-height: 160px;
   padding: 16px 18px;
   font-size: 17px;
   line-height: 25px;
 }
 
 .well-sm {
-  /* Tall enough for the full prompt text: the Benefits and Pro tips placeholders
-     are a sentence or two each and were being clipped at the old 104px. */
-  height: 130px;
+  /* Shares the column height with its sibling. The min-height is the floor at which
+     the Benefits and Pro tips prompts still show in full rather than clipping. */
+  flex: 1;
+  min-height: 118px;
   padding: 14px 16px;
   font-size: 16px;
   line-height: 23px;
@@ -1143,8 +1187,13 @@ p {
   margin: 22px 0 0;
 }
 
+/* The row grows to fill whatever height the form has left, and both columns stretch to
+   it, so Instructions ends level with the bottom of Pro tips instead of stopping short. */
 .suggest-fields {
+  flex: 1;
+  min-height: 0;
   display: flex;
+  align-items: stretch;
   gap: 48px;
   margin-top: 24px;
 }
@@ -1159,13 +1208,19 @@ p {
   flex: 1 1 404px;
 }
 
+/* Benefits and Pro tips share the column's height the way Instructions fills its own,
+   so the right side ends level with the left instead of stopping short. */
 .stack-side {
-  flex: 0 1 252px;
+  flex: 0 1 300px;
+  gap: 20px;
 }
 
-.stack-gap {
-  margin-top: 8px;
+.stack-side > .stack {
+  flex: 1;
+  min-height: 0;
 }
+
+
 
 .suggest-foot {
   margin-top: auto;
@@ -1278,10 +1333,21 @@ p {
 }
 
 /* The unicorn is the point of this screen, so it gets to be bigger than the 120px
-   it was when it only had to sit above a form field. */
+   it was when it only had to sit above a form field.
+
+   The negative margin is optical correction, not a nudge. With an even 16px flex gap the
+   measured gaps between the *ink* were 29 / 18 / 21px, because the unicorn's artwork
+   stops 15px short of the bottom of its own box and each paragraph carries half-leading.
+   Pulling 8px back here and adding 3px below the title brings all three to 21px, so the
+   rhythm is even to the eye rather than even in the box model. */
 .celebrate .thanks > svg {
   width: 148px;
   height: 148px;
+  margin-bottom: -8px;
+}
+
+.celebrate .thanks-sub {
+  margin-top: 3px;
 }
 
 .celebrate .thanks-title {
@@ -1374,7 +1440,6 @@ p {
   .detail-close {
     top: 16px;
     right: 16px;
-    box-shadow: 0 2px 10px rgb(36 9 63 / 0.12);
   }
   .detail-art {
     flex: 0 0 300px;
@@ -1401,8 +1466,31 @@ p {
     padding: 28px 24px 0;
   }
   .suggest-fields {
+    /* The desktop layout stretches this row to fill the form so Instructions lands
+       level with Pro tips. Stacked on a phone there is no row to level, and letting
+       it grow would stretch each well to a full screen. */
+    flex: none;
     flex-direction: column;
     gap: 20px;
+  }
+  /* Stacked, flex-basis becomes a *height*, so the desktop 404px/300px bases leave
+     empty space under each field. Let every column size to its content instead. */
+  .stack-main,
+  .stack-side,
+  .stack-side > .stack {
+    flex: none;
+  }
+  .well-lg,
+  .well-sm {
+    flex: none;
+  }
+  /* The form is the scroll container here, so a footer with margin-top: auto sits at
+     the bottom of the *box* and the content scrolls underneath it. Sticky pins it to
+     the bottom edge of the scrollport instead, with a solid backing. */
+  .suggest-foot {
+    position: sticky;
+    bottom: 0;
+    background: #fff;
   }
   .field-title {
     font-size: 28px;
