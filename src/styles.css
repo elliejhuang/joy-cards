@@ -814,19 +814,21 @@ p {
   margin-top: 8px;
 }
 
+/* Body text, matching the blurb it follows: the pink button is already carrying the
+   emphasis, so a bold heading over it made the pair shout twice. */
 .footer-ask-line {
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: 15px;
   line-height: 24px;
-  color: var(--ink);
+  color: var(--muted);
 }
 
 .footer-row {
   position: relative;
   width: min(1200px, 100%);
-  margin-top: 12px;
-  padding-top: 22px;
+  /* Set apart from the ask above it: the button is the page's last real invitation
+     and the row below is housekeeping, so the rule needs air on both sides of it. */
+  margin-top: 44px;
+  padding-top: 26px;
   border-top: 1px solid rgb(36 9 63 / 0.2);
   display: flex;
   flex-wrap: wrap;
