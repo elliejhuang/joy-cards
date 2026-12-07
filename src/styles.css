@@ -382,7 +382,7 @@ p {
 
 .hero-editor {
   margin-top: 14px;
-  font-size: 18px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--plum);
 }
@@ -719,12 +719,14 @@ p {
 .footer {
   position: relative;
   margin-top: 80px;
-  padding: 80px 24px 48px;
+  /* Tall on purpose: the top fade needs room to resolve, and the extra height is all
+     sky above the sticker, which is how the sketch frames it. */
+  padding: 200px 24px 72px;
   overflow: clip;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 28px;
+  gap: 36px;
   isolation: isolate;
 }
 
@@ -735,9 +737,26 @@ p {
   inset: 0;
   z-index: -2;
   background: #fbf8fc url('/footer/joy-field.webp') center 42% / cover no-repeat;
-  /* The page above the footer is the same near-white the painting's sky resolves to,
-     so a short fade at the top edge removes the seam without hiding any of the art. */
-  mask-image: linear-gradient(to bottom, transparent 0, #000 72px);
+  /* A long, eased fade into the page above. A linear ramp — which this was, over
+     72px — puts its steepest change right at the start and then crawls, so the eye
+     catches a band where the painting "begins". These stops approximate an ease-in-out
+     over 300px: almost nothing for the first 40px, the bulk of the transition through
+     the middle, and a long tail into full strength. Length in px, not %, so the fade
+     is the same whatever the footer's content does to its height. */
+  --fade: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0) 0,
+    rgb(0 0 0 / 0.02) 40px,
+    rgb(0 0 0 / 0.08) 80px,
+    rgb(0 0 0 / 0.2) 120px,
+    rgb(0 0 0 / 0.38) 155px,
+    rgb(0 0 0 / 0.6) 190px,
+    rgb(0 0 0 / 0.79) 225px,
+    rgb(0 0 0 / 0.92) 260px,
+    rgb(0 0 0 / 1) 300px
+  );
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
 }
 
 /* A wash from clear to near-solid over the bottom third. The links row sits on the
@@ -790,7 +809,7 @@ p {
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  margin-top: 4px;
+  margin-top: 8px;
 }
 
 .footer-ask-line {
@@ -859,8 +878,8 @@ p {
 
 @media (max-width: 640px) {
   .footer {
-    padding: 56px 20px 40px;
-    gap: 22px;
+    padding: 120px 20px 48px;
+    gap: 26px;
   }
   /* Stacked: wrapping the two groups into one run left "Suggest a card" sharing a
      line with the credits, which read as one list of five unrelated things. */
