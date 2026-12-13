@@ -2235,6 +2235,30 @@ p {
   }
 }
 
+/* The two hero pills change colour by fading their own background, not by laying a lighter
+   layer over the saturated one. A layer clipped to the pill's curve leaves a hairline of the
+   darker base colour around its anti-aliased edge, which read as an outline on hover. With
+   one surface changing colour there is no edge to fringe, and the resting shadow (a pink
+   line under a light pill) goes with it. */
+.btn-glass {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 420ms ease,
+    color 300ms ease,
+    box-shadow 420ms ease,
+    opacity 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-glass:hover {
+    background-color: rgb(var(--hl));
+    box-shadow: 0 0 0 transparent;
+  }
+  .btn-glass:hover::after {
+    opacity: 0;
+  }
+}
+
 .btn-glass:active,
 .btn-dark:active,
 .btn-pink:not(:disabled):not([aria-disabled='true']):active {
