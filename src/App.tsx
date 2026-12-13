@@ -1,25 +1,20 @@
-import { lazy, Suspense, useCallback, useMemo, useState, type MouseEvent } from 'react'
+import { useCallback, useMemo, useRef, useState, type MouseEvent } from 'react'
 import rawCards from './data/cards.json'
 import type { Card } from './types'
 import { Illustration } from './components/Illustration'
 import { CardDetail } from './components/CardDetail'
 import { SuggestModal } from './components/SuggestModal'
 import { HeroDeck } from './components/HeroDeck'
+import { PdfDownload } from './components/PdfDownload'
 
-// Dev tooling (agentation + the mobile/web viewport toggle), behind a dynamic import so
-// the production branch is dead code and Rollup emits no chunk for it at all.
-const DevTools = import.meta.env.DEV ? lazy(() => import('./dev/DevTools')) : null
+// Markbot (github.com/elliejhuang/markbot) — dev-only review overlay. It self-mounts on
+// load; the dynamic import sits behind DEV so Rollup emits no chunk for it in production,
+// and it skips itself inside frames so its own breakpoint previews never nest.
+if (import.meta.env.DEV && window.top === window) import('./dev/markbot.js' as string)
 
 // Where to buy the printed books. Still North lists by search, so Volume 3 will
 // appear on this same page automatically once it's stocked.
 const BUY_URL = 'https://stillnorthbooks.com/search/local_books?q=little%20book%20of%20joy'
-
-// Eugene's own PDF, as published open-access on Dartmouth Digital Commons
-// (digitalcommons.dartmouth.edu/facoa/4352). Served from public/ so the download works
-// offline of that site and doesn't send people somewhere else to find it.
-// NOTE: this file is Volume 1 only — 21 pages. The site covers Volumes 1 and 2, so this
-// wants replacing with a combined PDF when Eugene has one.
-const PDF_URL = '/the-little-book-of-joy-vol-1.pdf'
 
 // One library: interleave the volumes (1, 2, 1, 2…) so the grid alternates pink and
 // purple. Numbering stays *within* each volume, so adding Volume 3 later just slots
@@ -48,6 +43,7 @@ const randomCard = () => cards[Math.floor(Math.random() * cards.length)]
 
 export default function App() {
   const [query, setQuery] = useState('')
+  const searchRef = useRef<HTMLInputElement>(null)
   // Start on a different card every visit rather than always dealing the same one.
   const [heroId, setHeroId] = useState(() => randomCard().id)
   const [openId, setOpenId] = useState<string | null>(null)
@@ -91,25 +87,34 @@ export default function App() {
         <section className="hero">
           <h1 className="hero-title">Joy Cards</h1>
           <p className="hero-sub">A crowdsourced collection of tiny ways to bring joy into teaching and learning.</p>
+          <p className="hero-editor">Edited by Eugene Korsunskiy</p>
           <div className="hero-actions">
-            {/* The PDF download is the primary action. If PDF_URL is ever emptied the
-                slot falls back to browsing, so the hero never ships a dead button. */}
-            {PDF_URL ? (
-              <a className="btn-glass btn-glass-solid" href={PDF_URL} download>
-                Download the PDF
-              </a>
-            ) : (
-              <a className="btn-glass btn-glass-solid" href="#cards">
-                Browse the cards
-              </a>
-            )}
+            {/* One button however many volumes there are: with a single PDF it downloads,
+                with several it opens a short list (see PdfDownload). The page itself
+                scrolls to the cards, so there is no Browse button. */}
+            <PdfDownload className="btn-glass btn-glass-solid" label="Download the PDF" />
             <a className="btn-glass" href={BUY_URL} target="_blank" rel="noreferrer">
               Buy the books
             </a>
           </div>
-          <p className="hero-editor">Edited by Eugene Korsunskiy</p>
 
           <HeroDeck hero={hero} onOpen={openCard} onShuffle={shuffle} />
+
+          {/* Points down into the grid. It rests, then bobs three times, then rests again —
+              a nudge, not a metronome. Reduced motion switches it off globally. */}
+          <a className="scroll-cue" href="#cards">
+            <span>Browse Joy Cards</span>
+            <svg className="scroll-cue-arrow" width="11" height="14" viewBox="0 0 26 34" aria-hidden="true">
+              <path
+                d="M13.2 3 C12.4 10 13.6 17 12.8 28.5 M4.6 20.5 C7.6 23.6 10.4 26.4 12.8 29.4 C15.8 26 19.2 23 22 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </a>
         </section>
 
         <section className="cards" id="cards">
@@ -120,14 +125,34 @@ export default function App() {
                 <path d="M15.5 15.5 L21 21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               </svg>
               <input
+                ref={searchRef}
                 type="search"
                 placeholder="Search the cards…"
                 aria-label="Search the cards"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
+              {/* Our own clear button: the browser's is a blue-and-black badge that
+                  belongs to no one's palette. A plain muted cross, only while there is
+                  something to clear. */}
+              {query && (
+                <button
+                  type="button"
+                  className="search-clear"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setQuery('')
+                    searchRef.current?.focus()
+                  }}
+                >
+                  <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+                    <path d="M2 2 L10 10 M10 2 L2 10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                  </svg>
+                </button>
+              )}
             </label>
-            <button className="btn-dark btn-sm" onClick={() => setSuggesting(true)}>
+            {/* The same button as the footer's ask, so the page asks one way everywhere. */}
+            <button className="btn-pink" onClick={() => setSuggesting(true)}>
               Suggest a Joy Card
             </button>
           </div>
@@ -149,9 +174,7 @@ export default function App() {
           )}
 
           {!visible.length && (
-            <p className="empty">
-              No cards match “{query}”. <button onClick={() => setQuery('')}>Clear search</button>
-            </p>
+            <p className="empty">No cards found</p>
           )}
         </section>
 
@@ -166,7 +189,7 @@ export default function App() {
         <div className="footer-wash" aria-hidden="true" />
 
         <a className="footer-sticker" href="https://joylab.dartmouth.edu/" target="_blank" rel="noreferrer">
-          <img src="/footer/joy-lab-sticker.webp" alt="Joy Lab" width="880" height="884" loading="lazy" />
+          <img src="/footer/joy-lab-sticker.webp" alt="Joy Lab" width="1100" height="1100" loading="lazy" />
         </a>
 
         <p className="footer-blurb">
@@ -194,28 +217,28 @@ export default function App() {
           </button>
         </div>
 
+        {/* Left: the lab's name with the two actions under it. Right: the credits, level with
+            the actions. */}
         <div className="footer-row">
-          <div className="footer-links">
-            {PDF_URL && (
-              <a className="footer-nav" href={PDF_URL} download>
-                Download PDF
-              </a>
-            )}
-            <a className="footer-nav" href={BUY_URL} target="_blank" rel="noreferrer">
-              Buy the books
+          <div className="footer-id">
+            <a className="footer-brand" href="https://joylab.dartmouth.edu/" target="_blank" rel="noreferrer">
+              joy lab
             </a>
-            <button className="footer-nav" onClick={() => setSuggesting(true)}>
-              Suggest a card
-            </button>
+            <div className="footer-links">
+              <PdfDownload className="footer-nav" label="Download PDF" up />
+              <a className="footer-nav" href={BUY_URL} target="_blank" rel="noreferrer">
+                Buy the books
+              </a>
+            </div>
           </div>
           <div className="footer-meta">
-            <span>
+            <span className="footer-credit">
               Site by{' '}
               <a href="https://ellisonhuang.com/" target="_blank" rel="noreferrer">
                 Ellie Huang
               </a>
             </span>
-            <span>
+            <span className="footer-credit">
               CC{' '}
               <a
                 href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
@@ -231,12 +254,6 @@ export default function App() {
 
       {open && <CardDetail card={open} onClose={close} onStep={step} origin={origin} />}
       {suggesting && <SuggestModal onClose={closeSuggest} />}
-
-      {DevTools && (
-        <Suspense fallback={null}>
-          <DevTools />
-        </Suspense>
-      )}
     </>
   )
 }

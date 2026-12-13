@@ -42,7 +42,10 @@
   --line: #ebddf0;
   --well: #fbf3fa;
   --soft: #f3eafb;
-  --page: #fbf8fc;
+  /* The page is the sky: near-white at the top, deepening to this pale rose at the bottom,
+     where the footer painting (the same sky) takes over. --page is the rose end. */
+  --page: #fdeff8;
+  --page-top: #fffcfe;
   /* Fraunces stays on display type (card titles, headings); National 2 carries all
      the body copy, the way the printed cards do. */
   --font: 'Fraunces', Georgia, serif;
@@ -70,7 +73,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--page);
+  /* One slow wash over the whole length of the page; subtle enough to feel like air. */
+  background: var(--page) linear-gradient(to bottom, var(--page-top), var(--page));
   color: var(--ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
@@ -96,10 +100,10 @@ h3,
   font-variation-settings: 'opsz' 20;
 }
 
-/* The one piece of genuine display type, and the only title that never contains an
-   ampersand — so it can have the proper display cut. */
+/* Same cut as the card titles (opsz 20, bold) — the 96 display cut is high-contrast
+   and reads as "classy", where the cards want "cute". Eugene's call, round 4. */
 .hero-title {
-  font-variation-settings: 'opsz' 96;
+  font-variation-settings: 'opsz' 20;
 }
 
 button,
@@ -183,6 +187,8 @@ p {
   transition:
     transform 160ms var(--ease-out),
     background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease,
     opacity 160ms ease;
 }
 
@@ -235,7 +241,7 @@ p {
      primary from secondary (§15 Typography).
    Reduced motion is handled globally, which kills these transitions outright (§14). */
 .btn-glass {
-  border-radius: 16px;
+  border-radius: 999px;
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -254,23 +260,35 @@ p {
   transition:
     transform 160ms var(--ease-out),
     background-color 160ms ease,
+    color 160ms ease,
     box-shadow 160ms ease;
+}
+
+/* Colour, not a white pill on lavender: the PDF is the pink of the Volume 1 cards, the
+   books are the purple of Volume 2, so the pair reads as the two decks. */
+.btn-glass {
+  color: #fff;
+  background: var(--pink);
+  /* One tight shadow, barely there: the fill carries the button, the shadow only seats it. */
+  box-shadow: 0 1px 2px rgb(176 24 112 / 0.18);
+}
+
+.btn-glass:not(.btn-glass-solid) {
+  background: #6a26cf;
+  box-shadow: 0 1px 2px rgb(74 26 140 / 0.2);
+}
+
+/* Each button knows its own colour, so the hover can swap fill and label (below). */
+.btn-glass {
+  --tint: var(--pink);
+}
+.btn-glass:not(.btn-glass-solid) {
+  --tint: #6a26cf;
 }
 
 /* Both hero buttons now carry the same weight: two equal invitations rather than a
    primary and a runner-up, which is what Eugene asked for. .btn-glass-solid is kept as
    a hook so one can be promoted again without touching the markup. */
-
-@media (hover: hover) and (pointer: fine) {
-  /* Hover is one step darker on the edge and a hair of lift — the only shadow these
-     buttons ever get, and only while the pointer is actually on them. */
-  .btn-glass:hover {
-    background: #fff;
-    box-shadow:
-      inset 0 0 0 1px rgb(36 9 63 / 0.2),
-      0 2px 8px -4px rgb(36 9 63 / 0.22);
-  }
-}
 
 /* Press feedback lands on pointer-down and is quicker than the hover settle, so the
    button feels answered the instant it is touched. */
@@ -300,7 +318,8 @@ p {
   min-width: 140px;
 }
 
-.btn-pink:disabled {
+.btn-pink:disabled,
+.btn-pink[aria-disabled='true'] {
   opacity: 0.4;
   cursor: not-allowed;
 }
@@ -357,8 +376,8 @@ p {
 
 .hero-title {
   font-size: clamp(44px, 6vw, 66px);
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   line-height: 1.04;
 }
 
@@ -382,7 +401,7 @@ p {
 
 .hero-editor {
   margin-top: 14px;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.5;
   color: var(--plum);
 }
@@ -473,9 +492,10 @@ p {
   pointer-events: none;
 }
 
+/* The same lift-and-twist the footer sticker has, on every card. */
 @media (hover: hover) and (pointer: fine) {
   .hero-card.is-front:hover {
-    transform: translateY(-4px) rotate(-0.5deg);
+    transform: translateY(-5px) rotate(-1.4deg) scale(1.012);
   }
 }
 
@@ -529,16 +549,20 @@ p {
   align-items: center;
   gap: 8px;
   margin-top: 46px;
-  font-size: 14px;
-  line-height: 18px;
+  font-size: 16px;
+  line-height: 20px;
   color: var(--muted);
   border-radius: 999px;
-  padding: 6px 12px;
+  padding: 6px 14px;
   transition: background-color 160ms ease;
 }
 
+.shuffle {
+  transition: color 160ms ease;
+}
+
 .shuffle:hover {
-  background: var(--soft);
+  color: var(--ink);
 }
 
 .shuffle:active svg {
@@ -549,6 +573,132 @@ p {
   transition: transform 300ms var(--ease-out);
 }
 
+/* ---------- PDF download menu ---------- */
+
+.pdf-menu {
+  position: relative;
+  display: inline-flex;
+}
+
+.footer-nav {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* The wrapper carries the gap as padding, not margin, so the pointer never crosses dead
+   space between the button and the list and closes it on the way over. */
+.pdf-pop-wrap {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 20;
+  padding-top: 8px;
+  translate: -50% 0;
+}
+
+.pdf-menu.is-up .pdf-pop-wrap {
+  top: auto;
+  bottom: 100%;
+  padding-top: 0;
+  padding-bottom: 8px;
+}
+
+/* Pink, like the Download button it drops from. */
+.pdf-pop {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 180px;
+  padding: 6px;
+  background: var(--pink);
+  border-radius: 18px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 12px 28px -8px rgb(176 24 112 / 0.5);
+  transform-origin: top center;
+  animation: pop 160ms var(--ease-out);
+}
+
+.pdf-menu.is-up .pdf-pop {
+  transform-origin: bottom center;
+}
+
+.pdf-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  color: #fff;
+  white-space: nowrap;
+  transition: background-color 120ms ease;
+}
+
+.pdf-item:hover,
+.pdf-item:focus-visible {
+  background: #ffc8e4;
+  color: var(--pink-deep);
+}
+
+/* Each volume lights up in its own deck colour: light pink for Volume 1, light purple for
+   Volume 2. */
+.pdf-item[data-vol='2']:hover,
+.pdf-item[data-vol='2']:focus-visible {
+  background: #d9c2ff;
+  color: #4a1a8c;
+}
+
+/* The arrow-into-tray download mark, on the right of each volume. */
+.pdf-icon {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* The footer's ask is a pill, like the hero pair. */
+.footer-ask .btn-pink,
+.cards-head .btn-pink {
+  border-radius: 999px;
+}
+
+/* ---------- Scroll cue ---------- */
+
+.scroll-cue {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  margin-top: 40px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--pink);
+}
+
+.scroll-cue-arrow {
+  color: var(--pink);
+  animation: cue-bob 6s ease-in-out infinite;
+}
+
+/* Still for the first half of every cycle, then three small bobs: it draws the eye once
+   and goes quiet instead of pulsing the whole time. */
+@keyframes cue-bob {
+  0%,
+  52%,
+  66%,
+  80%,
+  94%,
+  100% {
+    transform: translateY(0);
+  }
+  59%,
+  73%,
+  87% {
+    transform: translateY(4px);
+  }
+}
+
 /* ---------- All the cards ---------- */
 
 /* Wider than the 1200px the rest of the page uses. The tiles are now the size of the
@@ -556,7 +706,9 @@ p {
    illustrations get big but the grid turns into a very long single file. 1560px keeps
    three across on a wide display while the tiles stay card-sized. */
 .cards {
-  width: min(1800px, 100% - 64px);
+  /* Breathing room either side of the grid: 64px each at laptop widths, growing on a big
+     monitor. Edge-to-edge tiles read as imposing; a margin makes them friendlier. */
+  width: min(1560px, 100% - 128px);
   margin: 80px auto 0;
   scroll-margin-top: 32px;
 }
@@ -605,6 +757,32 @@ p {
   color: var(--placeholder);
 }
 
+/* The browser's own clear badge is blue and black; ours is below. */
+.search input::-webkit-search-cancel-button,
+.search input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+.search-clear {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: none;
+  color: var(--placeholder);
+  transition: color 160ms ease;
+}
+
+@media (hover: hover) {
+  .search-clear:hover {
+    color: var(--ink);
+  }
+}
+
 
 .grid {
   margin-top: 36px;
@@ -638,9 +816,14 @@ p {
   transition: transform 220ms var(--ease-out);
 }
 
+/* Lift and a small twist, the way the footer sticker moves. Every other card twists
+   the opposite way, so a row of them doesn't all lean one direction like a gust of wind. */
 @media (hover: hover) {
   .tile:hover {
-    transform: translateY(-3px);
+    transform: translateY(-5px) rotate(-1.4deg) scale(1.012);
+  }
+  .tile:nth-child(even):hover {
+    transform: translateY(-5px) rotate(1.4deg) scale(1.012);
   }
 }
 
@@ -703,10 +886,6 @@ p {
   color: var(--muted);
 }
 
-.empty button {
-  color: var(--pink);
-  text-decoration: underline;
-}
 
 /* ---------- CTA + footer ---------- */
 
@@ -738,7 +917,13 @@ p {
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: #fbf8fc url('/footer/joy-field.webp') center 42% / cover no-repeat;
+  /* A thin rose glaze over the painting, under it the painting itself: the sky was always
+     the lavender of the page, just washed out, so this pushes it toward the pink of the
+     sticker rather than introducing a new colour. */
+  background:
+    linear-gradient(rgb(255 150 205 / 0.16), rgb(255 150 205 / 0.16)),
+    url('/footer/joy-field.webp') center 42% / cover no-repeat,
+    var(--page);
   /* A long, eased fade into the page above. A linear ramp — which this was, over
      72px — puts its steepest change right at the start and then crawls, so the eye
      catches a band where the painting "begins". These stops approximate an ease-in-out
@@ -748,14 +933,16 @@ p {
   --fade: linear-gradient(
     to bottom,
     rgb(0 0 0 / 0) 0,
-    rgb(0 0 0 / 0.02) 40px,
-    rgb(0 0 0 / 0.08) 80px,
-    rgb(0 0 0 / 0.2) 120px,
-    rgb(0 0 0 / 0.38) 155px,
-    rgb(0 0 0 / 0.6) 190px,
-    rgb(0 0 0 / 0.79) 225px,
-    rgb(0 0 0 / 0.92) 260px,
-    rgb(0 0 0 / 1) 300px
+    rgb(0 0 0 / 0.009) 40px,
+    rgb(0 0 0 / 0.058) 80px,
+    rgb(0 0 0 / 0.163) 120px,
+    rgb(0 0 0 / 0.317) 160px,
+    rgb(0 0 0 / 0.5) 200px,
+    rgb(0 0 0 / 0.683) 240px,
+    rgb(0 0 0 / 0.837) 280px,
+    rgb(0 0 0 / 0.942) 320px,
+    rgb(0 0 0 / 0.991) 360px,
+    rgb(0 0 0 / 1) 400px
   );
   -webkit-mask-image: var(--fade);
   mask-image: var(--fade);
@@ -769,14 +956,16 @@ p {
   inset: auto 0 0 0;
   z-index: -1;
   height: 220px;
-  background: linear-gradient(to bottom, rgb(251 248 252 / 0) 0%, rgb(251 248 252 / 0.7) 45%, rgb(251 248 252 / 0.9) 100%);
+  /* Rose-white rather than the page's lavender-white: less white, more pink. */
+  background: linear-gradient(to bottom, rgb(253 239 248 / 0) 0%, rgb(253 239 248 / 0.7) 45%, rgb(253 239 248 / 0.9) 100%);
 }
 
 /* Tilted a few degrees, the way it would actually land if someone stuck it on. */
 .footer-sticker {
   position: relative;
   display: block;
-  width: min(440px, 76%);
+  /* A touch smaller than it was (440px, then 360px) — the sticker was out-shouting the blurb. */
+  width: min(310px, 62%);
   rotate: -3deg;
   transition: transform 260ms var(--ease-out), rotate 260ms var(--ease-out);
 }
@@ -796,11 +985,14 @@ p {
 
 .footer-blurb {
   position: relative;
-  width: min(560px, 100%);
+  width: min(620px, 100%);
   text-align: center;
-  font-size: 15px;
-  line-height: 24px;
-  color: var(--muted);
+  /* Bigger and darker than before: 15px in the muted plum was hard to read over the
+     painting. The weight stays at Normal. */
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 27px;
+  color: #3d2560;
 }
 
 /* The one place on the page that asks for a card, now that the standalone CTA band
@@ -817,36 +1009,61 @@ p {
 /* Body text, matching the blurb it follows: the pink button is already carrying the
    emphasis, so a bold heading over it made the pair shout twice. */
 .footer-ask-line {
-  font-size: 15px;
-  line-height: 24px;
-  color: var(--muted);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 27px;
+  color: #3d2560;
 }
 
 .footer-row {
   position: relative;
   width: min(1200px, 100%);
-  /* Set apart from the ask above it: the button is the page's last real invitation
-     and the row below is housekeeping, so the rule needs air on both sides of it. */
   margin-top: 44px;
-  padding-top: 26px;
-  border-top: 1px solid rgb(36 9 63 / 0.2);
   display: flex;
   flex-wrap: wrap;
-  gap: 14px 32px;
   justify-content: space-between;
-  align-items: center;
+  /* Bottom-aligned, so the credits sit level with the actions under "joy lab". */
+  align-items: flex-end;
+  gap: 18px 32px;
+}
+
+/* "joy lab" on top, the two actions under it, flush left. */
+.footer-id {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
 }
 
 .footer-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 32px;
+  align-items: center;
+  gap: 8px 18px;
 }
 
+/* The credits, far right. */
 .footer-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 24px;
+  /* The same gap as the links on the left, so the two rows keep one rhythm. */
+  gap: 8px 18px;
+}
+
+/* The lab's name, set the way the card titles are: bold Fraunces, plain ampersand cut.
+   First thing on the left of the row, so the footer signs off with who it belongs to. */
+.footer-brand {
+  font-family: var(--font);
+  font-optical-sizing: none;
+  font-variation-settings: 'opsz' 20;
+  font-size: 56px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  color: var(--pink);
+}
+
+.footer-credit {
   font-size: 14px;
   line-height: 20px;
   color: #3d2560;
@@ -856,14 +1073,16 @@ p {
    enough to read as a row of controls against the painting. */
 .footer-nav {
   font-size: 14px;
-  font-weight: 700;
+  /* One step heavier than body text (Medium, 500): just pink and a little bolder, no
+     underline. */
+  font-weight: 500;
   line-height: 20px;
   color: var(--ink);
   transition: color 160ms ease;
 }
 
 .footer-blurb a,
-.footer-meta a {
+.footer-credit a {
   color: var(--pink);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -875,7 +1094,7 @@ p {
     color: var(--pink);
   }
   .footer-blurb a:hover,
-  .footer-meta a:hover {
+  .footer-credit a:hover {
     color: var(--pink);
   }
 }
@@ -885,15 +1104,9 @@ p {
     padding: 72px 20px 48px;
     gap: 26px;
   }
-  /* Stacked: wrapping the two groups into one run left "Suggest a card" sharing a
-     line with the credits, which read as one list of five unrelated things. */
-  .footer-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 18px;
-  }
-  .footer-links {
-    gap: 12px 24px;
+  .footer-links,
+  .footer-meta {
+    gap: 8px 16px;
   }
 }
 
@@ -1107,8 +1320,18 @@ p {
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 44px 48px 0;
+  /* Margins track the width instead of holding 48px until the phone breaks it. */
+  padding: clamp(20px, 4.5vw, 44px) clamp(20px, 4.2vw, 48px) 0;
   overflow-y: auto;
+}
+
+/* The close button lives in the dialog's corner rather than taking a column of the head, so
+   the title and name fields can run the full width of the form. */
+.suggest-head .icon-btn {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 2;
 }
 
 .suggest-head {
@@ -1236,7 +1459,7 @@ p {
 }
 
 .well {
-  background: var(--well);
+  background: #fff;
   border: 1.5px solid var(--line);
   border-radius: 14px;
   outline: none;
@@ -1253,8 +1476,11 @@ p {
 }
 
 .well-name {
-  width: 260px;
-  max-width: 100%;
+  /* The whole width, like the title above it: a fixed 260px cut a longer name off short of
+     where everything else ends. */
+  flex: 1;
+  min-width: 0;
+  width: 100%;
   height: 38px;
   padding: 0 14px;
   border-radius: 10px;
@@ -1351,9 +1577,68 @@ p {
   margin-right: 4px;
 }
 
+/* Text and a hand-drawn arrow, no fill: the back step is a way out, not a second call to
+   action next to the pink one. */
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 4px;
+  padding: 10px 6px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  background: none;
+  transition: transform 160ms var(--ease-out), color 160ms ease;
+}
+
+.btn-back .back-arrow {
+  transition: transform 200ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-back:hover .back-arrow {
+    transform: translateX(-3px);
+  }
+}
+
+.btn-back:active {
+  transform: scale(0.97);
+}
+
 .dots {
   display: flex;
   gap: 6px;
+}
+
+/* On a phone the footer has to give something up to keep the page margins: the step
+   count and dots go, the gaps tighten, and the primary button takes
+   whatever room is left rather than overflowing the box. */
+@media (max-width: 560px) {
+  .suggest-foot {
+    gap: 8px;
+    min-height: 76px;
+  }
+  .steps {
+    gap: 8px;
+    min-width: 0;
+  }
+  .steps > span {
+    display: none;
+  }
+  .steps .dots {
+    display: none;
+  }
+  .suggest-foot .btn-pink {
+    min-width: 0;
+    flex: 1;
+    padding: 0 16px;
+    font-size: 16px;
+  }
+  .dot {
+    width: 18px;
+  }
 }
 
 .dot {
@@ -1380,15 +1665,15 @@ p {
 
 .thanks-title {
   margin-top: 8px;
-  font-size: 34px;
+  font-size: clamp(26px, 4.4vw, 34px);
   font-weight: 800;
   letter-spacing: -0.02em;
-  line-height: 40px;
+  line-height: 1.18;
 }
 
 .thanks-sub {
-  font-size: 18px;
-  line-height: 28px;
+  font-size: clamp(15px, 2.4vw, 18px);
+  line-height: 1.55;
   color: var(--muted);
 }
 
@@ -1396,6 +1681,30 @@ p {
 .thanks-start {
   align-items: flex-start;
   text-align: left;
+}
+
+.envelope {
+  /* The whole width of the form: the flight crosses all of it. 140px tall at 1:1, because
+     the component sizes its drawing to the measured width. */
+  width: 100%;
+  height: 140px;
+  flex-shrink: 0;
+  /* The flight swings past the art's own box; clipping it would shave the envelope. */
+  overflow: visible;
+}
+
+/* Reveals the dotted trail along the same path and easing as the envelope's motion. */
+.envelope-reveal {
+  stroke-dasharray: 1;
+  /* --start is set by the component: the run-up on the left is already there at the start. */
+  stroke-dashoffset: var(--start, 1);
+  animation: envelope-trail 3.2s cubic-bezier(0.2, 0.5, 0.55, 1) forwards;
+}
+
+@keyframes envelope-trail {
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 .thanks-fine {
@@ -1482,44 +1791,109 @@ p {
   position: absolute;
   inset: 0;
   overflow: clip;
+  border-radius: 28px;
   pointer-events: none;
+  /* A size container, so the pieces can fall exactly as far as the box is tall (cqh). */
+  container-type: size;
 }
 
+/* Falls, tumbles and settles. Each motion is its own property with its own easing, which is
+   what makes it read as weight rather than as a tween:
+     translate  gravity: accelerates all the way down, lands, hops once, settles
+     transform  sideways drift, which dies away as the air stops carrying it
+     rotate     the tumble, slowing to the angle it lies at
+     scale      a flat piece of paper turning edge-on and face-on as it flutters
+   Nothing fades out: what lands stays, so the bottom of the box fills up. */
 .confetti-bit {
   position: absolute;
   top: -24px;
   width: 9px;
   height: 14px;
-  border-radius: 2px;
-  opacity: 0;
-  /* One pass, then it stays gone: a celebration, not a weather system. */
-  animation-name: confetti-fall;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
+  --h: 14px;
+  --land: calc(100cqh + 24px - var(--rest) - var(--h));
+  /* Sideways drift, on the outer element only. */
+  animation: confetti-drift var(--dur) cubic-bezier(0.2, 0.6, 0.4, 1) var(--delay) forwards;
 }
 
 .confetti-bit.is-round {
   width: 8px;
   height: 8px;
+  --h: 8px;
+}
+
+.confetti-bit i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  opacity: 0;
+  animation:
+    confetti-in 60ms linear var(--delay) forwards,
+    confetti-fall var(--dur) cubic-bezier(0.45, 0, 0.9, 0.75) var(--delay) forwards,
+    confetti-spin var(--dur) cubic-bezier(0.25, 0.6, 0.4, 1) var(--delay) forwards,
+    confetti-flutter var(--dur) ease-in-out var(--delay) forwards;
+}
+
+.confetti-bit.is-round i {
   border-radius: 50%;
+}
+
+@keyframes confetti-in {
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes confetti-fall {
   0% {
-    opacity: 0;
-    transform: translate(0, 0) rotate(0deg);
+    translate: 0 0;
   }
-  8% {
-    opacity: 1;
+  90% {
+    translate: 0 var(--land);
+    animation-timing-function: ease-out;
   }
-  85% {
-    opacity: 1;
+  94% {
+    translate: 0 calc(var(--land) - 7px);
+    animation-timing-function: ease-in;
   }
   100% {
-    opacity: 0;
-    /* 150cqh would be neater, but the dialog isn't a container; the modal is at most
-       about 720px tall, so 760px always clears the bottom edge. */
-    transform: translate(var(--drift), 760px) rotate(var(--spin));
+    translate: 0 var(--land);
+  }
+}
+
+@keyframes confetti-drift {
+  to {
+    transform: translateX(var(--drift));
+  }
+}
+
+@keyframes confetti-spin {
+  to {
+    rotate: var(--spin);
+  }
+}
+
+@keyframes confetti-flutter {
+  0% {
+    scale: 1 1;
+  }
+  15% {
+    scale: 1 0.25;
+  }
+  32% {
+    scale: 1 1;
+  }
+  48% {
+    scale: 1 0.3;
+  }
+  66% {
+    scale: 1 0.95;
+  }
+  80% {
+    scale: 1 0.4;
+  }
+  100% {
+    scale: 1 0.7;
   }
 }
 
@@ -1631,4 +2005,306 @@ p {
   color: var(--pink);
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+/* Links inside a card's text: the card's own accent colour (pink in Volume 1, purple in
+   Volume 2, since --pink is re-pointed per volume), underlined so they read as links. */
+.detail-col a {
+  color: var(--pink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1.5px;
+  /* Long addresses wrap rather than push the column wider. */
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .detail-col a:hover {
+    color: var(--pink-deep);
+  }
+}
+
+/* ---------- Form validation ---------- */
+
+/* Pink-tinted and ringed: unmissable without introducing a red the rest of the site
+   doesn't use. Applies only after someone has pressed Next/Submit, never on first load. */
+.field,
+.well {
+  /* Fades back slowly after the pink flash; the flash itself comes in fast (below). */
+  transition:
+    border-color 700ms ease,
+    background-color 700ms ease;
+}
+
+.field:focus,
+.well:focus {
+  transition-duration: 160ms;
+}
+
+.field[aria-invalid='true'],
+.well[aria-invalid='true'] {
+  transition-duration: 120ms;
+  border-color: var(--pink);
+  background: #fff3f9;
+}
+
+/* Next shaking its head when it can't go on: quick side to side, a hint of turn, and it
+   dies away. Forced over the hover wobble, which would otherwise win while the pointer is
+   still on the button. */
+@keyframes shake-no {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  14% {
+    transform: translateX(-8px) rotate(-2deg);
+  }
+  32% {
+    transform: translateX(7px) rotate(1.8deg);
+  }
+  50% {
+    transform: translateX(-5px) rotate(-1.2deg);
+  }
+  68% {
+    transform: translateX(3px) rotate(0.7deg);
+  }
+  84% {
+    transform: translateX(-1.5px) rotate(-0.3deg);
+  }
+}
+
+.btn-pink.shake-no,
+.btn-pink.shake-no:hover {
+  animation: shake-no 480ms ease-in-out !important;
+}
+
+/* Next's arrow is the hand-drawn back arrow, turned round, so the pair match. */
+.btn-pink .back-arrow {
+  width: 22px;
+  height: 17px;
+  margin-left: 8px;
+  transition: transform 200ms var(--ease-out);
+}
+
+.btn-pink .back-arrow.is-next {
+  transform: scaleX(-1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-pink:hover .back-arrow.is-next {
+    transform: scaleX(-1) translateX(-3px);
+  }
+}
+
+
+
+
+/* ---------- Gummy hover ---------- */
+
+/* Modelled on a "jello wobble" reference clip. Two things happen on hover, and nothing
+   else: the button WOBBLES, and its colour stops being flat.
+
+   Wobble: it squashes wide and short, rebounds tall, and swings through a small skew that
+   dies away — the skew is what makes it read as jelly rather than a bouncing button.
+   One 875ms pass, damped, no looping. Pressing squashes it and holds. aria-disabled
+   buttons stay still: they aren't invitations. */
+@keyframes gummy {
+  0% {
+    transform: scale(1, 1) skew(0deg, 0deg);
+  }
+  14% {
+    transform: scale(1.06, 0.93) skew(-2.4deg, -1deg);
+  }
+  30% {
+    transform: scale(0.96, 1.05) skew(2deg, 0.9deg);
+  }
+  46% {
+    transform: scale(1.03, 0.975) skew(-1.2deg, -0.5deg);
+  }
+  62% {
+    transform: scale(0.99, 1.015) skew(0.7deg, 0.3deg);
+  }
+  80% {
+    transform: scale(1.004, 0.996) skew(-0.3deg, -0.1deg);
+  }
+  100% {
+    transform: scale(1, 1) skew(0deg, 0deg);
+  }
+}
+
+/* Colour: on hover the button becomes the light pink or light purple of the cards themselves
+   (pink buttons the Volume 1 pink, "Buy the books" the Volume 2 lilac), one even fill with a
+   faint grain so it reads as a soft material. The label inverts to the button's own deep
+   colour so it stays readable on the lighter fill. Per button, --hl is the card colour and
+   --on the label colour that goes with it; --hl-a is how opaque the fill gets.
+   --deep and --warm are kept for the buttons' shadows should they be wanted again.
+   At rest the layer is invisible, so the button's design is untouched. */
+.btn-glass,
+.btn-dark,
+.btn-pink {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  /* Squashes down onto its base rather than about its middle, the way a soft thing
+     settles when it's poked. */
+  transform-origin: 50% 72%;
+  --deep: 176 24 112;
+  --hl: 255 200 228; /* the Volume 1 card pink, #ffc8e4 */
+  --hl-a: 1;
+  --on: 156 18 99; /* deep pink label on the light pink */
+  --warm: 255 140 160; /* toward coral */
+}
+
+.btn-glass:not(.btn-glass-solid) {
+  --deep: 74 26 140;
+  --hl: 217 194 255; /* the Volume 2 card lilac, #d9c2ff */
+  --on: 74 26 140; /* deep purple label on the lilac */
+  --warm: 110 120 255; /* toward blue-violet */
+}
+
+.btn-dark {
+  --deep: 20 5 45;
+  --hl: 150 120 215;
+  --hl-a: 0.32;
+  --on: 255 255 255;
+  --warm: 90 60 170;
+}
+
+.btn-glass::after,
+.btn-dark::after,
+.btn-pink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* Under the label, over the button's own fill. */
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 420ms ease;
+  /* One even, lighter shade of the button's own colour across the whole button: no light
+     side and dark side, no gradient, so nothing reads as a half-faded button or as lit from
+     one direction. */
+  background: rgb(var(--hl) / var(--hl-a, 1));
+}
+
+/* The label swaps in step with the fill fading in. */
+.btn-glass,
+.btn-dark,
+.btn-pink {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms ease,
+    color 300ms ease,
+    box-shadow 160ms ease,
+    opacity 160ms ease;
+}
+
+/* A fine grain over the colour, the way candy and silicone are never perfectly smooth. It
+   is what keeps the surface from looking like a digital gradient. */
+.btn-glass::before,
+.btn-dark::before,
+.btn-pink::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 420ms ease;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.1 -.2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-glass:hover,
+  .btn-dark:hover,
+  .btn-pink:not(:disabled):not([aria-disabled='true']):hover {
+    animation: gummy 875ms ease-in-out;
+    color: rgb(var(--on));
+  }
+  .btn-glass:hover::after,
+  .btn-dark:hover::after,
+  .btn-pink:not(:disabled):not([aria-disabled='true']):hover::after,
+  .btn-glass:hover::before,
+  .btn-dark:hover::before,
+  .btn-pink:not(:disabled):not([aria-disabled='true']):hover::before {
+    opacity: 1;
+  }
+}
+
+.btn-glass:active,
+.btn-dark:active,
+.btn-pink:not(:disabled):not([aria-disabled='true']):active {
+  animation: none;
+  transform: scale(1.03, 0.95);
+  transition-duration: 90ms;
+}
+
+
+/* The email step's own error line, in place of the browser's bubble. */
+.field-note {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--pink);
+  animation: note-in 200ms var(--ease-out);
+}
+
+@keyframes note-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+/* No ring on the celebration's close button: it is focused on arrival so the keyboard has
+   somewhere to land, but a pink outline around it on a finished moment reads as an error. */
+.celebrate-close:focus-visible {
+  outline: none;
+}
+
+/* ---------- Sending ---------- */
+
+.sending {
+  gap: 0;
+}
+
+.plane-stage {
+  width: min(100%, 420px);
+  height: auto;
+}
+
+/* Reveals the dotted trail along the plane's route, on the plane's own easing. */
+.plane-reveal {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  /* 80ms late, to match the plane, which is started a moment after mounting. */
+  animation: plane-trail 1.5s cubic-bezier(0.4, 0, 0.6, 1) 80ms forwards;
+}
+
+@keyframes plane-trail {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The modal's Next and Submit are plain buttons: no wobble, no sheen. They keep an ordinary
+   press, and the head-shake when they can't go on. */
+.btn-pink.btn-plain::before,
+.btn-pink.btn-plain::after {
+  display: none;
+}
+
+.btn-pink.btn-plain:not(:disabled):not([aria-disabled='true']):hover {
+  animation: none;
+  /* No light fill here, so the label stays white. */
+  color: #fff;
+}
+
+.btn-pink.btn-plain:not(:disabled):not([aria-disabled='true']):active {
+  transform: scale(0.97);
 }

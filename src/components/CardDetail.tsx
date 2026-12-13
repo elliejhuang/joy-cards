@@ -3,6 +3,7 @@ import type { Card } from '../types'
 import { Illustration } from './Illustration'
 import { Modal } from './Modal'
 import { flipOpen } from '../flipOpen'
+import { linkify } from '../linkify'
 
 type Props = {
   card: Card
@@ -77,20 +78,20 @@ export function CardDetail({ card, onClose, onStep, origin }: Props) {
             <section className="detail-col detail-col-main">
               <h3 className="subhead">Instructions</h3>
               {card.instructions.map((p, i) => (
-                <p key={i}>{p}</p>
+                <p key={i}>{linkify(p)}</p>
               ))}
             </section>
             <div className="detail-col detail-col-side">
               <section>
                 <h3 className="subhead">Benefits</h3>
                 {card.benefits.map((p, i) => (
-                  <p key={i}>{p}</p>
+                  <p key={i}>{linkify(p)}</p>
                 ))}
               </section>
               <section>
                 <h3 className="subhead">Pro tips</h3>
                 {card.tips.map((p, i) => (
-                  <p key={i}>{p}</p>
+                  <p key={i}>{linkify(p)}</p>
                 ))}
               </section>
             </div>

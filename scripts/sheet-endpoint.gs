@@ -6,7 +6,8 @@
  * one can be promoted into a volume by copying the row across.
  *
  * ── Setup (about two minutes, all in your browser) ────────────────────────────
- *  1. Open the Joy Cards sheet → Extensions → Apps Script.
+ *  1. Open the Joy Cards sheet → Extensions → Apps Script. (Or start a new project at
+ *     script.google.com — SPREADSHEET_ID below points it at the sheet either way.)
  *  2. Delete whatever is in Code.gs and paste this whole file in. Save.
  *  3. Deploy → New deployment → gear icon → Web app.
  *       Execute as:         Me
@@ -25,10 +26,30 @@
  * the same value in VITE_SHEET_SECRET, and the site will send it with each request.
  */
 
+// The sheet the Submissions tab lives in — the long id in its URL, between /d/ and /edit.
+// Set, so this script works from ANY Apps Script project that can open the sheet (including
+// a standalone one at script.google.com), not just one opened from the sheet's own menu.
+// Leave empty to use whichever sheet the script is attached to.
+const SPREADSHEET_ID = '1KPUY3t0U-SJiM3dF0SQIxViNHMQ00qQ1EL5lgAmvVLo'
+
 const TAB = 'Submissions'
 const SECRET = '' // leave empty for no check; see note above
 
 const COLUMNS = ['Submitted at', 'Title', 'Author', 'Instructions', 'Benefits', 'Pro Tips', 'Email']
+
+// Header names the site's fields are recognised by (compared lower-case, trimmed). If the
+// Submissions tab already exists with its own column order, each submission is placed by
+// matching these against the tab's header row — so reordering or renaming columns in the
+// sheet doesn't scramble where the answers land.
+const ALIASES = {
+  submitted: ['submitted at', 'timestamp', 'submitted', 'date'],
+  title: ['title', 'card title', 'card name', 'name your card'],
+  author: ['author', 'name', 'your name', 'submitted by'],
+  instructions: ['instructions'],
+  benefits: ['benefits'],
+  tips: ['pro tips', 'pro tip', 'tips'],
+  email: ['email', 'email address'],
+}
 
 function doPost(e) {
   try {
@@ -43,15 +64,7 @@ function doPost(e) {
     lock.waitLock(20000)
     try {
       const sheet = tab()
-      sheet.appendRow([
-        new Date(),
-        body.title || '',
-        body.name || '',
-        body.instructions || '',
-        body.benefits || '',
-        body.tips || '',
-        body.email || '',
-      ])
+      sheet.appendRow(rowFor(sheet, body))
     } finally {
       lock.releaseLock()
     }
@@ -62,16 +75,38 @@ function doPost(e) {
   }
 }
 
-/** Visiting the URL in a browser gives a quick "is this live?" answer. */
+/** Visiting the URL in a browser gives a quick "is this live, and is it the right tab?" answer. */
 function doGet() {
-  return json({ ok: true, endpoint: 'joy-cards submissions', tab: TAB })
+  const doc = book()
+  const found = findTab(doc)
+  return json({
+    ok: true,
+    endpoint: 'joy-cards submissions',
+    spreadsheet: doc.getName(),
+    // Every tab in the spreadsheet, and which one submissions will be written to. If
+    // "writesTo" is null, the tab doesn't exist yet and the first submission creates it.
+    tabs: doc.getSheets().map((s) => s.getName()),
+    writesTo: found ? found.getName() : null,
+    columns: found && found.getLastColumn() > 0 ? found.getRange(1, 1, 1, found.getLastColumn()).getValues()[0] : null,
+  })
+}
+
+function book() {
+  return SPREADSHEET_ID ? SpreadsheetApp.openById(SPREADSHEET_ID) : SpreadsheetApp.getActiveSpreadsheet()
+}
+
+/** The Submissions tab, matched ignoring case and stray spaces ("submissions" is fine). */
+function findTab(doc) {
+  const want = TAB.toLowerCase()
+  return doc.getSheets().find((s) => s.getName().trim().toLowerCase() === want) || null
 }
 
 function tab() {
-  const doc = SpreadsheetApp.getActiveSpreadsheet()
-  let sheet = doc.getSheetByName(TAB)
-  if (!sheet) {
-    sheet = doc.insertSheet(TAB)
+  const doc = book()
+  let sheet = findTab(doc)
+  if (!sheet) sheet = doc.insertSheet(TAB)
+  // New, or an existing tab that was left empty: give it the standard header row.
+  if (sheet.getLastColumn() === 0) {
     sheet.appendRow(COLUMNS)
     sheet.setFrozenRows(1)
     sheet.getRange(1, 1, 1, COLUMNS.length).setFontWeight('bold')
@@ -82,6 +117,27 @@ function tab() {
     sheet.getRange(1, 1, sheet.getMaxRows(), COLUMNS.length).setVerticalAlignment('top').setWrap(true)
   }
   return sheet
+}
+
+/** One submission as a row, laid out to match whatever header row the tab already has. */
+function rowFor(sheet, body) {
+  const values = {
+    submitted: new Date(),
+    title: body.title || '',
+    author: body.name || '',
+    instructions: body.instructions || '',
+    benefits: body.benefits || '',
+    tips: body.tips || '',
+    email: body.email || '',
+  }
+  const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0]
+  const row = headers.map((h) => {
+    const name = String(h).trim().toLowerCase()
+    const key = Object.keys(ALIASES).find((k) => ALIASES[k].indexOf(name) !== -1)
+    return key ? values[key] : ''
+  })
+  // No recognisable headers at all: fall back to the standard order rather than writing blanks.
+  return row.some((v) => v !== '') ? row : [values.submitted, values.title, values.author, values.instructions, values.benefits, values.tips, values.email]
 }
 
 function json(obj) {
