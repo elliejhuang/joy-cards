@@ -2249,12 +2249,25 @@ p {
     opacity 160ms ease;
 }
 
+/* "Suggest a card" is the same pill and gets the same treatment. The modal's plain Next and
+   Submit have no hover colour at all, so they are left out. */
+.btn-pink:not(.btn-plain) {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 420ms ease,
+    color 300ms ease,
+    box-shadow 420ms ease,
+    opacity 160ms ease;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .btn-glass:hover {
+  .btn-glass:hover,
+  .btn-pink:not(.btn-plain):not(:disabled):not([aria-disabled='true']):hover {
     background-color: rgb(var(--hl));
     box-shadow: 0 0 0 transparent;
   }
-  .btn-glass:hover::after {
+  .btn-glass:hover::after,
+  .btn-pink:not(.btn-plain):not(:disabled):not([aria-disabled='true']):hover::after {
     opacity: 0;
   }
 }
