@@ -1,9 +1,52 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Card } from '../types'
 import { Illustration } from './Illustration'
 import { Modal } from './Modal'
 import { flipOpen } from '../flipOpen'
 import { linkify } from '../linkify'
+
+/** True on a phone-width screen. Same breakpoint as the phone rules in styles.css. */
+function usePhone() {
+  const q = '(max-width: 560px)'
+  const [phone, setPhone] = useState(() => window.matchMedia(q).matches)
+  useEffect(() => {
+    const m = window.matchMedia(q)
+    const on = () => setPhone(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
+  return phone
+}
+
+/**
+ * A card section. On a desktop it is a plain heading and text. On a phone the heading is a
+ * tap target that folds the text away, so a card opens on Instructions alone and the
+ * extras are one tap off. Keyed by card in the caller, so each card opens folded.
+ */
+function Fold({ title, children }: { title: string; children: ReactNode }) {
+  const phone = usePhone()
+  const [open, setOpen] = useState(false)
+  if (!phone)
+    return (
+      <section>
+        <h3 className="subhead">{title}</h3>
+        {children}
+      </section>
+    )
+  return (
+    <section className="fold" data-open={open}>
+      <h3 className="subhead">
+        <button type="button" className="fold-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {title}
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+            <path d="M3 5 L7 9 L11 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </h3>
+      {open && children}
+    </section>
+  )
+}
 
 type Props = {
   card: Card
@@ -82,18 +125,16 @@ export function CardDetail({ card, onClose, onStep, origin }: Props) {
               ))}
             </section>
             <div className="detail-col detail-col-side">
-              <section>
-                <h3 className="subhead">Benefits</h3>
+              <Fold key={`b${card.id}`} title="Benefits">
                 {card.benefits.map((p, i) => (
                   <p key={i}>{linkify(p)}</p>
                 ))}
-              </section>
-              <section>
-                <h3 className="subhead">Pro tips</h3>
+              </Fold>
+              <Fold key={`t${card.id}`} title="Pro tips">
                 {card.tips.map((p, i) => (
                   <p key={i}>{linkify(p)}</p>
                 ))}
-              </section>
+              </Fold>
             </div>
           </div>
         </div>

@@ -2461,7 +2461,7 @@ p {
     padding-bottom: 36px;
   }
   .detail-col-side {
-    gap: 26px;
+    gap: 0;
   }
   .detail-col p {
     margin-top: 10px;
@@ -2475,5 +2475,31 @@ p {
   .detail-close {
     top: 10px;
     right: 10px;
+  }
+  /* Folded sections: a full-width tap row under a hairline, the chevron turning when open. */
+  .fold {
+    border-top: 1px solid var(--line);
+  }
+  .fold .subhead {
+    margin: 0;
+  }
+  .fold-btn {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+  }
+  .fold-btn svg {
+    transition: transform 200ms var(--ease-out);
+  }
+  .fold[data-open='true'] .fold-btn svg {
+    transform: rotate(180deg);
+  }
+  .fold[data-open='true'] .fold-btn {
+    min-height: 40px;
   }
 }
