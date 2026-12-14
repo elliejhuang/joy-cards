@@ -2372,23 +2372,38 @@ p {
     display: none;
   }
   .hero {
-    padding-top: 48px;
+    padding-top: 64px;
+  }
+  /* Eugene is credited in the footer; the line above the deck was one thing too many. */
+  .hero-editor {
+    display: none;
   }
   /* A bigger deck: the card is the whole point here. */
   .stack-wrap {
     width: 100%;
-    margin-top: 32px;
+    margin-top: 40px;
   }
   .footer {
     margin-top: 24px;
-    padding-top: 88px;
+    padding: 72px 28px 40px;
+    gap: 24px;
+  }
+  .footer-sticker {
+    width: min(190px, 50%);
+  }
+  .footer-blurb {
+    font-size: 15px;
+    line-height: 24px;
+  }
+  .footer-meta {
+    justify-content: center;
   }
   .hero-sub {
     font-size: 18px;
   }
   /* The one control on the page: a comfortable thumb target. */
   .shuffle {
-    margin-top: 32px;
+    margin-top: 40px;
     padding: 12px 26px;
     font-size: 17px;
   }
@@ -2409,45 +2424,45 @@ p {
     max-height: calc(100dvh - 24px);
   }
   .detail-art {
-    flex: 0 0 150px;
-    padding: 14px 20px 10px;
+    flex: 0 0 160px;
+    padding: 18px 24px 14px;
   }
   .detail-illo {
     min-height: 0;
-    margin: 4px 0 0;
+    margin: 6px 0 0;
   }
   .detail-body {
-    padding: 18px 20px 0;
+    padding: 24px 24px 0;
   }
   .detail-head {
     padding-right: 0;
-    padding-bottom: 12px;
+    padding-bottom: 16px;
   }
   .detail-title {
     font-size: 28px;
-    line-height: 32px;
+    line-height: 34px;
   }
   .detail-by {
-    margin-top: 2px;
+    margin-top: 4px;
     font-size: 14px;
     line-height: 20px;
   }
   .detail-cols {
-    gap: 14px;
-    padding-top: 12px;
-    padding-bottom: 22px;
+    gap: 26px;
+    padding-top: 20px;
+    padding-bottom: 36px;
   }
   .detail-col-side {
-    gap: 14px;
+    gap: 26px;
   }
   .detail-col p {
-    margin-top: 6px;
-    font-size: 14.5px;
-    line-height: 21px;
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 24px;
   }
   .detail-col .subhead {
-    font-size: 15px;
-    line-height: 20px;
+    font-size: 16px;
+    line-height: 22px;
   }
   .detail-close {
     top: 10px;

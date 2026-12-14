@@ -206,16 +206,15 @@ export default function App() {
           <a href="https://home.dartmouth.edu/" target="_blank" rel="noreferrer">
             Dartmouth College
           </a>
-          , and published in volumes as <em>The Little Book of Joy</em>. Everything here is free to use, adapt, and
-          share
+          , and published in volumes as <em>The Little Book of Joy</em>.
           <span className="desk-only">
-            ; printed copies of the books are available from our{' '}
+            {' '}
+            Everything here is free to use, adapt, and share; printed copies of the books are available from our{' '}
             <a href={BUY_URL} target="_blank" rel="noreferrer">
               local independent bookstore
             </a>{' '}
-            in Hanover, NH
+            in Hanover, NH.
           </span>
-          .
         </p>
 
         <div className="footer-ask">
