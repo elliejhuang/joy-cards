@@ -1032,55 +1032,40 @@ p {
   margin-top: 44px;
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  /* Bottom-aligned, so the credits sit level with the actions under "joy lab". */
-  align-items: flex-end;
-  gap: 18px 32px;
-}
-
-/* "joy lab" on top, the two actions under it, flush left. */
-.footer-id {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.footer-links {
-  display: flex;
-  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: 8px 18px;
+  gap: 10px 18px;
 }
 
-/* The credits, far right. */
-.footer-meta {
-  display: flex;
-  flex-wrap: wrap;
-  /* The same gap as the links on the left, so the two rows keep one rhythm. */
-  gap: 8px 18px;
+/* PDF + Buy: a wrapper for the phone rule to hide, invisible to the row's layout. */
+.footer-links {
+  display: contents;
+}
+/* A short hairline between the actions and the credits: the row stays one line with even
+   gaps, and the split reads as deliberate. */
+.footer-divider {
+  width: 1px;
+  height: 14px;
+  background: color-mix(in srgb, var(--muted) 40%, transparent);
 }
 
-.footer-credit {
-  font-size: 14px;
-  line-height: 20px;
-  color: #3d2560;
-}
-
-/* The three actions are navigation, not links in a sentence: no underline, and bold
-   enough to read as a row of controls against the painting. */
+/* The four footer links, all the same: navigation, not links in a sentence, so no
+   underline, one step heavier than body text (Medium, 500), pink on hover. */
 .footer-nav {
   font-size: 14px;
-  /* One step heavier than body text (Medium, 500): just pink and a little bolder, no
-     underline. */
   font-weight: 500;
   line-height: 20px;
   color: var(--ink);
   transition: color 160ms ease;
 }
 
-.footer-blurb a,
-.footer-credit a {
+/* The credits: same size as the actions, quieter tone. Pink on hover like the rest. */
+.footer-quiet {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.footer-blurb a {
   color: var(--pink);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -1091,8 +1076,7 @@ p {
   .footer-nav:hover {
     color: var(--pink);
   }
-  .footer-blurb a:hover,
-  .footer-credit a:hover {
+  .footer-blurb a:hover {
     color: var(--pink);
   }
 }
@@ -1102,9 +1086,8 @@ p {
     padding: 72px 20px 48px;
     gap: 26px;
   }
-  .footer-links,
-  .footer-meta {
-    gap: 8px 16px;
+  .footer-row {
+    gap: 8px 18px;
   }
 }
 
@@ -1145,6 +1128,12 @@ p {
 @keyframes fade {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(calc(100% + 16px));
   }
 }
 
@@ -1198,7 +1187,29 @@ p {
    dialog's full height, which is where the size actually comes from.
    The close button sits outside this, on the dialog itself, so it stays pinned
    top-right even when the phone layout scrolls. */
+/* The strip the cards slide on: this card at rest, the cards either side parked just
+   outside the sheet (which clips them). Sliding moves the strip, never the sheet. */
+.detail-strip {
+  position: relative;
+  height: 100%;
+}
+.detail-peek {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.detail-peek-prev {
+  left: -100%;
+}
+.detail-peek-next {
+  left: 100%;
+}
+
 .detail-inner {
+  /* Sideways drags are CardDetail's swipe between cards; up and down stays scrolling. */
+  touch-action: pan-y;
   display: flex;
   /* Fills the dialog's fixed height; a long card scrolls its text column rather than
      making the dialog itself a different size from the suggest modal. */
@@ -2469,9 +2480,6 @@ p {
     font-size: 15px;
     line-height: 24px;
   }
-  .footer-meta {
-    justify-content: center;
-  }
   .hero-sub {
     font-size: 18px;
   }
@@ -2481,27 +2489,50 @@ p {
     padding: 12px 26px;
     font-size: 17px;
   }
-  .footer-row {
-    justify-content: center;
-  }
 
   /* The card, compact: art becomes a short band, text steps down a size, and the sections
-     sit tighter, so most cards fit in a screen or a screen and a bit. */
+     sit tighter, so most cards fit in a screen or a screen and a bit.
+
+     On a phone it's a bottom sheet: it rises from the bottom edge and sits flush with the
+     sides and bottom, rounded on top only, with a gap above so the dimmed page still shows.
+     Drag the art band down to put it away (CardDetail); the grab handle says you can. */
   .modal-layer {
-    padding: 12px;
+    --modal-pad: 0px;
+    --sheet-top: 48px;
+    padding: var(--sheet-top) 0 0;
+    place-items: end stretch;
   }
   .detail {
+    width: 100%;
     height: auto;
-    max-height: calc(100dvh - 24px);
+    border-radius: 24px 24px 0 0;
+    max-height: calc(100dvh - var(--sheet-top));
     /* Size containment needs a set height; this one is auto, so it would collapse. */
     container-type: normal;
+    animation: sheet-up 420ms var(--ease-out);
   }
   .detail-inner {
-    max-height: calc(100dvh - 24px);
+    max-height: calc(100dvh - var(--sheet-top));
+    /* Clear the home indicator on phones that have one. */
+    padding-bottom: env(safe-area-inset-bottom);
   }
   .detail-art {
     flex: 0 0 160px;
     padding: 18px 24px 14px;
+    /* The drag-to-close zone: CardDetail handles every touch here itself. */
+    touch-action: none;
+  }
+  /* The grab handle. */
+  .detail-art::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 38px;
+    height: 5px;
+    margin-left: -19px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.16);
   }
   .detail-illo {
     min-height: 0;
@@ -2547,6 +2578,10 @@ p {
   /* Folded sections: a full-width tap row under a hairline, the chevron turning when open. */
   .fold {
     border-top: 1px solid var(--line);
+  }
+  /* The header's own rule already sits above Instructions. */
+  .detail-col-main .fold {
+    border-top: none;
   }
   .fold .subhead {
     margin: 0;

@@ -72,6 +72,14 @@ export default function App() {
     },
     [visible],
   )
+  // The cards either side of the open one (same list as step), so the detail can draw them
+  // beside it while it slides.
+  const neighbours = useMemo(() => {
+    if (!open) return null
+    const list = visible.some((c) => c.id === open.id) ? visible : cards
+    const i = list.findIndex((c) => c.id === open.id)
+    return { prev: list[(i - 1 + list.length) % list.length], next: list[(i + 1) % list.length] }
+  }, [open, visible])
   const close = useCallback(() => setOpenId(null), [])
   // Remember which card was clicked so the detail can flip open from it.
   // Keyboard activation (Enter/Space reports detail === 0) opens without animating.
@@ -224,38 +232,43 @@ export default function App() {
           </button>
         </div>
 
-        {/* Left: the two actions. Right: the credits, level with them. */}
+        {/* One centred row. The two actions lead; the credits sit beside them in a quieter
+            tone (same size, lighter weight, muted colour), so it reads as one row with two
+            voices, not two levels, with a hairline between. The PDF and Buy pair sits in a display: contents wrapper
+            so the phone layout can drop both without leaving a gap. */}
         <div className="footer-row">
-          <div className="footer-id">
-            <div className="footer-links">
-              <PdfDownload className="footer-nav" label="Download the PDF" up />
-              <a className="footer-nav" href={BUY_URL} target="_blank" rel="noreferrer">
-                Buy the books
-              </a>
-            </div>
+          <div className="footer-links">
+            <PdfDownload className="footer-nav" label="Download the PDF" up />
+            <a className="footer-nav" href={BUY_URL} target="_blank" rel="noreferrer">
+              Buy the books
+            </a>
+            {/* Actions, then credits. Inside the wrapper so it leaves with them on a phone. */}
+            <span className="footer-divider" aria-hidden="true" />
           </div>
-          <div className="footer-meta">
-            <span className="footer-credit">
-              Site by{' '}
-              <a href="https://ellisonhuang.com/" target="_blank" rel="noreferrer">
-                Ellie Huang
-              </a>
-            </span>
-            <span className="footer-credit">
-              CC{' '}
-              <a
-                href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
-                target="_blank"
-                rel="license noreferrer"
-              >
-                BY-NC-SA 4.0
-              </a>
-            </span>
-          </div>
+          <a className="footer-nav footer-quiet" href="https://ellisonhuang.com/" target="_blank" rel="noreferrer">
+            Site by Ellie Huang
+          </a>
+          <a
+            className="footer-nav footer-quiet"
+            href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+            target="_blank"
+            rel="license noreferrer"
+          >
+            CC BY-NC-SA 4.0
+          </a>
         </div>
       </footer>
 
-      {open && <CardDetail card={open} onClose={close} onStep={step} origin={origin} />}
+      {open && neighbours && (
+        <CardDetail
+          card={open}
+          prev={neighbours.prev}
+          next={neighbours.next}
+          onClose={close}
+          onStep={step}
+          origin={origin}
+        />
+      )}
       {suggesting && <SuggestModal onClose={closeSuggest} />}
     </>
   )
