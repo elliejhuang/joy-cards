@@ -2383,20 +2383,12 @@ p {
     width: 100%;
     margin-top: 40px;
   }
+  /* No footer on a phone: the landing page is the title, the deck and Shuffle. */
   .footer {
-    margin-top: 24px;
-    padding: 72px 28px 40px;
-    gap: 24px;
+    display: none;
   }
-  .footer-sticker {
-    width: min(190px, 50%);
-  }
-  .footer-blurb {
-    font-size: 15px;
-    line-height: 24px;
-  }
-  .footer-meta {
-    justify-content: center;
+  main {
+    padding-bottom: 64px;
   }
   .hero-sub {
     font-size: 18px;
