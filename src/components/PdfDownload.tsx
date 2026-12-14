@@ -3,14 +3,12 @@ import { useEffect, useRef, useState } from 'react'
 /**
  * Every PDF the menu offers, one line per volume.
  *
- * TODO — ASK EUGENE for the Volume 2 PDF. Until it exists Volume 2 has no `url`: it looks
- * and reads like any other line, but clicking it does nothing (an href to a missing file
- * would download a broken "PDF"). When the file arrives, drop it in public/ and add its
- * `url` here — that is the whole change. Volume 3 and an "All volumes" line go in the same
- * way when they exist.
+ * Each volume is a file in public/ with its `url` here. A volume without a `url` still shows
+ * in the menu but does nothing when clicked (an href to a missing file would download a
+ * broken "PDF"). Volume 3 and an "All volumes" line go in the same way when they exist.
  *
- * Volume 1 is Eugene's own PDF, open-access on Dartmouth Digital Commons
- * (digitalcommons.dartmouth.edu/facoa/4352). 21 pages.
+ * Both files are Eugene's "download version" PDFs (20 pages each). Volume 1 is also
+ * open-access on Dartmouth Digital Commons (digitalcommons.dartmouth.edu/facoa/4352).
  *
  * With a single entry the control is a plain download link; with two or more it is the
  * hover menu, in both the hero and the footer.
@@ -19,7 +17,7 @@ export type Pdf = { label: string; vol: number; url?: string }
 
 export const PDFS: Pdf[] = [
   { label: 'Volume 1', vol: 1, url: '/the-little-book-of-joy-vol-1.pdf' },
-  { label: 'Volume 2', vol: 2 }, // TODO: needs Eugene's file — see above
+  { label: 'Volume 2', vol: 2, url: '/the-little-book-of-joy-vol-2.pdf' },
 ]
 
 /** Arrow dropping into a tray: the download mark. */
