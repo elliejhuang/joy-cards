@@ -1205,7 +1205,8 @@ p {
    twice the area — and the text column still ends up wider than it used to be. */
 .detail-art {
   position: relative;
-  flex: 0 0 clamp(340px, 42%, 560px);
+  /* Narrower share on smaller laptop windows, so the text gets the room it needs. */
+  flex: 0 0 clamp(300px, 34%, 560px);
   background: var(--card);
   display: flex;
   flex-direction: column;
@@ -1232,7 +1233,7 @@ p {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding: 44px 48px 40px;
+  padding: 34px 48px 30px;
   min-height: 0;
 }
 
@@ -1273,7 +1274,7 @@ p {
   overscroll-behavior: contain;
   display: flex;
   gap: 40px;
-  padding-top: 22px;
+  padding-top: 18px;
   /* A slim bar that only exists when the text overflows, and stays visible then (macOS
      hides overlay scrollbars until you scroll, which hides the fact that you can). */
   scrollbar-width: thin;
