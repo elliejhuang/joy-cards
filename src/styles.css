@@ -634,8 +634,9 @@ p {
   gap: 10px;
   padding: 11px 14px;
   border-radius: 12px;
-  font-size: 15px;
-  font-weight: 600;
+  /* A step smaller and lighter than the button it drops from (15px / 600 before). */
+  font-size: 14px;
+  font-weight: 500;
   line-height: 20px;
   color: #fff;
   white-space: nowrap;
@@ -1165,18 +1166,20 @@ p {
 
 /* ---------- Card detail (overlay B) ---------- */
 
-/* Never scrolls on desktop. Sized so the longest card (measured across all 72)
-   fits a ~710px-tall viewport; on anything shorter CardDetail scales the whole
-   dialog down to fit instead of scrolling. */
+/* Sized for the typical card, not the longest. The box grows with the window (up to
+   1320 x 820) and the text grows with the box, so most cards fill it at a comfortable
+   size; the longest quarter or so scroll their text column, with a drawn scrollbar and
+   a fade at the foot that say so. */
 .detail {
-  /* Wider than the old 1080: with the art moved to a band on top, the text gets the
-     full width and runs in three shorter columns instead of two tall ones. */
-  width: min(1180px, 100%);
+  width: min(1320px, 100%);
+  /* The text scales off the box's own height (cqh), so a bigger window gets bigger
+     text rather than more empty white. */
+  container-type: size;
   /* Locked to the same box as the suggest modal — same width, same height — so the
      two big modals are one object the site opens twice rather than two panels that
      happen to look alike. The height no longer floats with how long a card's text
      is; .detail-inner scrolls inside it instead. */
-  height: min(720px, 100%);
+  height: min(820px, calc(100dvh - 48px));
   max-height: none;
   overflow: clip;
   transform-origin: center;
@@ -1266,7 +1269,14 @@ p {
   color: var(--muted);
 }
 
-/* The columns, not the dialog, absorb a long card: they scroll inside a fixed box. */
+/* The columns, not the dialog, absorb a long card: they scroll inside a fixed box.
+   The native scrollbar is hidden; ScrollArea draws its own beside the text. */
+.scroll-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
 .detail-cols {
   flex: 1;
   min-height: 0;
@@ -1275,27 +1285,83 @@ p {
   display: flex;
   gap: 40px;
   padding-top: 18px;
-  /* A slim bar that only exists when the text overflows, and stays visible then (macOS
-     hides overlay scrollbars until you scroll, which hides the fact that you can). */
-  scrollbar-width: thin;
-  scrollbar-color: rgb(0 0 0 / 0.28) transparent;
+  padding-bottom: 6px;
+  scrollbar-width: none;
 }
 .detail-cols::-webkit-scrollbar {
-  width: 8px;
+  display: none;
 }
-.detail-cols::-webkit-scrollbar-track {
-  background: transparent;
-}
-.detail-cols::-webkit-scrollbar-thumb {
-  background: rgb(0 0 0 / 0.28);
-  border-radius: 999px;
+/* While there is more text below, the foot of the box fades out: the cue that it scrolls. */
+.detail-cols[data-more] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
 }
 
+/* The drawn scrollbar: a pill in the card's own colour (pink in Volume 1, purple in
+   Volume 2) on a faint rail, sitting in the gutter right of the text. It is only
+   rendered when the text overflows, and it never hides while it is. */
+.scrollbar {
+  position: absolute;
+  top: 22px;
+  bottom: 8px;
+  right: -30px;
+  width: 16px;
+  cursor: pointer;
+  touch-action: none;
+}
+.scrollbar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pink) 14%, transparent);
+}
+.scrollbar-thumb {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 8px;
+  margin-left: -4px;
+  border-radius: 999px;
+  background: var(--pink);
+  opacity: 0.6;
+  cursor: grab;
+  transition:
+    opacity 160ms ease,
+    width 160ms var(--ease-out),
+    margin-left 160ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .scrollbar:hover .scrollbar-thumb {
+    opacity: 0.9;
+    width: 10px;
+    margin-left: -5px;
+  }
+}
+.scrollbar-thumb[data-dragging] {
+  opacity: 1;
+  width: 10px;
+  margin-left: -5px;
+  cursor: grabbing;
+}
+
+/* Set so a typical card (75th percentile by length) about fills the box: 20px in the
+   full 1320 x 820 box, ~18.5px at 1280 x 800, ~15.5px on a 1024px-wide window. Whichever
+   of the box's height or width runs out first sets it (min of cqh and cqw), so a narrow
+   box doesn't get tall-box text and scroll on every card. Longer cards scroll. */
 .detail-col p {
-  margin-top: 10px;
-  font-size: 15px;
-  line-height: 23px;
+  margin-top: 0.65em;
+  font-size: clamp(15px, min(2.45cqh, 1.6cqw), 20px);
+  line-height: 1.55;
   color: var(--ink);
+}
+.detail-col .subhead {
+  font-size: clamp(17px, min(2.6cqh, 1.7cqw), 21px);
+  line-height: 1.3;
 }
 
 .detail-col-main {
@@ -1324,8 +1390,8 @@ p {
 /* Matches .detail, so the two big modals are the same object at the same size. */
 /* Same box as .detail — see the note there. */
 .suggest {
-  width: min(1180px, 100%);
-  height: min(720px, 100%);
+  width: min(1320px, 100%);
+  height: min(820px, calc(100dvh - 48px));
 }
 
 .suggest-form {
@@ -1933,6 +1999,10 @@ p {
   .detail-body {
     padding: 32px 24px 0;
   }
+  .scroll-area {
+    flex: none;
+    display: block;
+  }
   .detail-cols {
     /* .detail-inner is the scroll container on a phone, so the columns size to their
        content and let it do the scrolling — with flex: 1 they keep the desktop's
@@ -2427,6 +2497,8 @@ p {
   .detail {
     height: auto;
     max-height: calc(100dvh - 24px);
+    /* Size containment needs a set height; this one is auto, so it would collapse. */
+    container-type: normal;
   }
   .detail-inner {
     max-height: calc(100dvh - 24px);

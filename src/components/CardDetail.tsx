@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import type { Card } from '../types'
 import { Illustration } from './Illustration'
 import { Modal } from './Modal'
+import { ScrollArea } from './ScrollArea'
 import { flipOpen } from '../flipOpen'
 import { linkify } from '../linkify'
 
@@ -117,7 +118,7 @@ export function CardDetail({ card, onClose, onStep, origin }: Props) {
             <p className="detail-by">{card.author}</p>
           </header>
 
-          <div className="detail-cols">
+          <ScrollArea className="detail-cols" resetKey={card.id}>
             <section className="detail-col detail-col-main">
               <h3 className="subhead">Instructions</h3>
               {card.instructions.map((p, i) => (
@@ -136,7 +137,7 @@ export function CardDetail({ card, onClose, onStep, origin }: Props) {
                 ))}
               </Fold>
             </div>
-          </div>
+          </ScrollArea>
         </div>
       </div>
     </Modal>
