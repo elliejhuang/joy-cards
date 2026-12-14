@@ -78,7 +78,9 @@ export function CardDetail({ card, onClose, onStep, origin }: Props) {
     const fit = () => {
       dialog.style.scale = ''
       if (phone.matches) return // stacked phone layout scrolls instead; scaled text would be unreadable
-      const available = window.innerHeight - 48
+      // Same gap as .modal-layer's --modal-pad, top and bottom.
+      const pad = parseFloat(getComputedStyle(dialog.parentElement!).paddingTop) || 24
+      const available = window.innerHeight - 2 * pad
       const natural = dialog.offsetHeight // layout height, unaffected by scale
       if (natural > available) dialog.style.scale = String(available / natural)
     }

@@ -44,11 +44,46 @@ export function ScrollArea({
     }
     update()
     view.addEventListener('scroll', update, { passive: true })
+
+    // Rubber band at either end: wheel / trackpad pushes that the content can't take pull
+    // it a damped distance, and it springs back (CSS transition) once the pushing stops.
+    // Trackpad momentum keeps sending wheel events after the fingers lift, so a flick that
+    // runs into the end bounces too.
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let pull = 0
+    let release: number | undefined
+    const MAX = 30
+    const onWheel = (e: WheelEvent) => {
+      if (reduce.matches) return
+      const range = view.scrollHeight - view.clientHeight
+      if (range <= 2) return
+      const atEnd = e.deltaY > 0 && view.scrollTop >= range - 1
+      const atStart = e.deltaY < 0 && view.scrollTop <= 1
+      if (!atEnd && !atStart) return
+      // Harder to pull the further it has gone.
+      const give = 1 - Math.min(Math.abs(pull) / MAX, 1)
+      pull -= Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 40) * 0.3 * give
+      pull = Math.max(-MAX, Math.min(MAX, pull))
+      view.setAttribute('data-pulling', '')
+      view.style.setProperty('--pull', `${pull}px`)
+      window.clearTimeout(release)
+      release = window.setTimeout(() => {
+        pull = 0
+        view.removeAttribute('data-pulling')
+        view.style.setProperty('--pull', '0px')
+      }, 110)
+    }
+    view.addEventListener('wheel', onWheel, { passive: true })
     const ro = new ResizeObserver(update)
     ro.observe(view)
     for (const child of Array.from(view.children)) ro.observe(child)
     return () => {
       view.removeEventListener('scroll', update)
+      view.removeEventListener('wheel', onWheel)
+      window.clearTimeout(release)
+      // A card change mid-bounce must not leave the text offset.
+      view.removeAttribute('data-pulling')
+      view.style.removeProperty('--pull')
       ro.disconnect()
     }
   }, [resetKey])

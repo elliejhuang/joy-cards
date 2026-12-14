@@ -1111,12 +1111,15 @@ p {
 /* ---------- Modal shell ---------- */
 
 .modal-layer {
+  /* The gap between a popup and the window edge: 48px at a laptop's width, up to 72px on
+     a big monitor, so the page stays visible round the card. Tighter on a phone. */
+  --modal-pad: clamp(48px, 5vw, 72px);
   position: fixed;
   inset: 0;
   z-index: 10;
   display: grid;
   place-items: center;
-  padding: 24px;
+  padding: var(--modal-pad);
 }
 
 .scrim {
@@ -1136,7 +1139,7 @@ p {
   border-radius: 28px;
   outline: none;
   animation: pop 240ms var(--ease-out);
-  max-height: calc(100dvh - 48px);
+  max-height: calc(100dvh - 2 * var(--modal-pad));
 }
 
 @keyframes fade {
@@ -1171,7 +1174,7 @@ p {
    size; the longest quarter or so scroll their text column, with a drawn scrollbar and
    a fade at the foot that say so. */
 .detail {
-  width: min(1320px, 100%);
+  width: min(1240px, 100%);
   /* The text scales off the box's own height (cqh), so a bigger window gets bigger
      text rather than more empty white. */
   container-type: size;
@@ -1179,7 +1182,7 @@ p {
      two big modals are one object the site opens twice rather than two panels that
      happen to look alike. The height no longer floats with how long a card's text
      is; .detail-inner scrolls inside it instead. */
-  height: min(820px, calc(100dvh - 48px));
+  height: min(780px, calc(100dvh - 2 * var(--modal-pad)));
   max-height: none;
   overflow: clip;
   transform-origin: center;
@@ -1297,56 +1300,46 @@ p {
   mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
 }
 
-/* The drawn scrollbar: a pill in the card's own colour (pink in Volume 1, purple in
-   Volume 2) on a faint rail, sitting in the gutter right of the text. It is only
-   rendered when the text overflows, and it never hides while it is. */
+/* The drawn scrollbar: a plain grey pill in the gutter right of the text. Only rendered
+   when the text overflows; never hides while it is. */
 .scrollbar {
   position: absolute;
   top: 22px;
   bottom: 8px;
-  right: -30px;
-  width: 16px;
+  right: -28px;
+  width: 14px;
   cursor: pointer;
   touch-action: none;
-}
-.scrollbar::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 4px;
-  margin-left: -2px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--pink) 14%, transparent);
 }
 .scrollbar-thumb {
   position: absolute;
   top: 0;
   left: 50%;
-  width: 8px;
-  margin-left: -4px;
+  width: 6px;
+  margin-left: -3px;
   border-radius: 999px;
-  background: var(--pink);
-  opacity: 0.6;
+  background: rgb(0 0 0 / 0.26);
   cursor: grab;
-  transition:
-    opacity 160ms ease,
-    width 160ms var(--ease-out),
-    margin-left 160ms var(--ease-out);
+  transition: background 160ms ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .scrollbar:hover .scrollbar-thumb {
-    opacity: 0.9;
-    width: 10px;
-    margin-left: -5px;
+    background: rgb(0 0 0 / 0.4);
   }
 }
 .scrollbar-thumb[data-dragging] {
-  opacity: 1;
-  width: 10px;
-  margin-left: -5px;
+  background: rgb(0 0 0 / 0.5);
   cursor: grabbing;
+}
+
+/* Rubber band: pushing past either end of the text pulls it a little way with the finger,
+   then it springs back with a small overshoot (ScrollArea sets --pull). */
+.detail-cols > * {
+  transform: translateY(var(--pull, 0px));
+  transition: transform 620ms cubic-bezier(0.34, 1.7, 0.64, 1);
+}
+.detail-cols[data-pulling] > * {
+  transition: none;
 }
 
 /* Set so a typical card (75th percentile by length) about fills the box: 20px in the
@@ -1390,8 +1383,8 @@ p {
 /* Matches .detail, so the two big modals are the same object at the same size. */
 /* Same box as .detail — see the note there. */
 .suggest {
-  width: min(1320px, 100%);
-  height: min(820px, calc(100dvh - 48px));
+  width: min(1240px, 100%);
+  height: min(780px, calc(100dvh - 2 * var(--modal-pad)));
 }
 
 .suggest-form {
@@ -1982,11 +1975,14 @@ p {
 /* ---------- Small screens ---------- */
 
 @media (max-width: 860px) {
+  .modal-layer {
+    --modal-pad: 24px;
+  }
   .detail-inner {
     flex-direction: column;
     overflow-y: auto;
     min-height: 0;
-    max-height: calc(100dvh - 48px);
+    max-height: calc(100dvh - 2 * var(--modal-pad));
     overscroll-behavior: contain;
   }
   .detail-close {
