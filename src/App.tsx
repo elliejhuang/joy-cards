@@ -194,12 +194,16 @@ export default function App() {
 
         <p className="footer-blurb">
           Joy Cards are a crowdsourced collection of tiny ways to bring joy into teaching and learning. They are
-          gathered and edited by Eugene Korsunskiy at the{' '}
+          gathered and edited by{' '}
+          <a href="https://engineering.dartmouth.edu/community/faculty/eugene-korsunskiy" target="_blank" rel="noreferrer">
+            Eugene Korsunskiy
+          </a>{' '}
+          at the{' '}
           <a href="https://joylab.dartmouth.edu/" target="_blank" rel="noreferrer">
             Joy Lab
           </a>{' '}
           at{' '}
-          <a href="https://www.dartmouth.edu/" target="_blank" rel="noreferrer">
+          <a href="https://home.dartmouth.edu/" target="_blank" rel="noreferrer">
             Dartmouth College
           </a>
           , and published in volumes as <em>The Little Book of Joy</em>. Everything here is free to use, adapt, and
