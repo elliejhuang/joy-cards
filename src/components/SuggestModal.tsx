@@ -375,7 +375,7 @@ function EnvelopeArt() {
   const lav = { ...pink, stroke: '#C9A7F5' }
   const body = 'M18 28 C60 24 150 27 210 23 C213 50 211 80 208 100 C150 104 70 101 20 103 C16 78 20 52 18 28 Z'
   return (
-    <g transform="translate(-114.5 -58.5)">
+    <g transform="scale(0.8) translate(-114.5 -58.5)">
       {/* White underneath the tint, so the trail's run-up doesn't show through the envelope. */}
       <path d={body} fill="#fff" />
       <path d={body} fill="#E5238C" fillOpacity="0.1" />
@@ -404,9 +404,9 @@ const FLIGHT_INSET = 100
  */
 function flightPath(width: number) {
   const x1 = Math.max(width - FLIGHT_INSET, FLIGHT_INSET + 160)
-  const curves = 3
+  const curves = 2
   const step = x1 / curves
-  const rise = 40
+  const rise = 22
   let d = 'M0 70'
   const pts: [number, number][] = [[0, 70]]
   for (let i = 0; i < curves; i++) {
@@ -502,7 +502,7 @@ function EnvelopeFlight() {
             <animateMotion
               ref={motion}
               begin="indefinite"
-              dur="3.2s"
+              dur="2.4s"
               fill="freeze"
               path={d}
               calcMode="spline"

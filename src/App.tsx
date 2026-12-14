@@ -103,7 +103,7 @@ export default function App() {
           {/* Points down into the grid. It rests, then bobs three times, then rests again —
               a nudge, not a metronome. Reduced motion switches it off globally. */}
           <a className="scroll-cue" href="#cards">
-            <span>Browse Joy Cards</span>
+            <span>Browse the cards</span>
             <svg className="scroll-cue-arrow" width="11" height="14" viewBox="0 0 26 34" aria-hidden="true">
               <path
                 d="M13.2 3 C12.4 10 13.6 17 12.8 28.5 M4.6 20.5 C7.6 23.6 10.4 26.4 12.8 29.4 C15.8 26 19.2 23 22 20"
@@ -193,7 +193,7 @@ export default function App() {
         </a>
 
         <p className="footer-blurb">
-          Joy Cards is a crowdsourced collection of tiny ways to bring joy into teaching and learning. The cards are
+          Joy Cards are a crowdsourced collection of tiny ways to bring joy into teaching and learning. They are
           gathered and edited by Eugene Korsunskiy at the{' '}
           <a href="https://joylab.dartmouth.edu/" target="_blank" rel="noreferrer">
             Joy Lab
@@ -202,30 +202,26 @@ export default function App() {
           <a href="https://www.dartmouth.edu/" target="_blank" rel="noreferrer">
             Dartmouth College
           </a>
-          , and published in volumes. Everything here is free to use, adapt and share; printed copies of the books are
-          available from{' '}
+          , and published in volumes as <em>The Little Book of Joy</em>. Everything here is free to use, adapt, and
+          share; printed copies of the books are available from our{' '}
           <a href={BUY_URL} target="_blank" rel="noreferrer">
-            Still North Books &amp; Bar
-          </a>
-          .
+            local independent bookstore
+          </a>{' '}
+          in Hanover, NH.
         </p>
 
         <div className="footer-ask">
-          <p className="footer-ask-line">Have an idea for a card?</p>
+          <p className="footer-ask-line">Have a joyful idea of your own to share?</p>
           <button className="btn-pink" onClick={() => setSuggesting(true)}>
-            Suggest a card
+            Suggest a Joy Card
           </button>
         </div>
 
-        {/* Left: the lab's name with the two actions under it. Right: the credits, level with
-            the actions. */}
+        {/* Left: the two actions. Right: the credits, level with them. */}
         <div className="footer-row">
           <div className="footer-id">
-            <a className="footer-brand" href="https://joylab.dartmouth.edu/" target="_blank" rel="noreferrer">
-              joy lab
-            </a>
             <div className="footer-links">
-              <PdfDownload className="footer-nav" label="Download PDF" up />
+              <PdfDownload className="footer-nav" label="Download the PDF" up />
               <a className="footer-nav" href={BUY_URL} target="_blank" rel="noreferrer">
                 Buy the books
               </a>

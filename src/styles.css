@@ -548,13 +548,18 @@ p {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 46px;
-  font-size: 16px;
+  margin-top: 40px;
+  font-size: 15px;
   line-height: 20px;
   color: var(--muted);
+  background: rgb(0 0 0 / 0.06);
   border-radius: 999px;
-  padding: 6px 14px;
+  padding: 8px 18px;
   transition: background-color 160ms ease;
+}
+
+.shuffle:hover {
+  background: rgb(0 0 0 / 0.1);
 }
 
 .shuffle {
@@ -666,17 +671,22 @@ p {
 /* ---------- Scroll cue ---------- */
 
 .scroll-cue {
+  position: relative;
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
   margin-top: 40px;
   font-size: 15px;
   line-height: 20px;
   color: var(--pink);
 }
 
+/* Out of the flow, so the words alone are what centres on the page. */
 .scroll-cue-arrow {
+  position: absolute;
+  left: 100%;
+  margin-left: 10px;
   color: var(--pink);
   animation: cue-bob 6s ease-in-out infinite;
 }
@@ -1050,19 +1060,6 @@ p {
   gap: 8px 18px;
 }
 
-/* The lab's name, set the way the card titles are: bold Fraunces, plain ampersand cut.
-   First thing on the left of the row, so the footer signs off with who it belongs to. */
-.footer-brand {
-  font-family: var(--font);
-  font-optical-sizing: none;
-  font-variation-settings: 'opsz' 20;
-  font-size: 56px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 0.95;
-  color: var(--pink);
-}
-
 .footer-credit {
   font-size: 14px;
   line-height: 20px;
@@ -1277,6 +1274,20 @@ p {
   display: flex;
   gap: 40px;
   padding-top: 22px;
+  /* A slim bar that only exists when the text overflows, and stays visible then (macOS
+     hides overlay scrollbars until you scroll, which hides the fact that you can). */
+  scrollbar-width: thin;
+  scrollbar-color: rgb(0 0 0 / 0.28) transparent;
+}
+.detail-cols::-webkit-scrollbar {
+  width: 8px;
+}
+.detail-cols::-webkit-scrollbar-track {
+  background: transparent;
+}
+.detail-cols::-webkit-scrollbar-thumb {
+  background: rgb(0 0 0 / 0.28);
+  border-radius: 999px;
 }
 
 .detail-col p {
@@ -1287,11 +1298,11 @@ p {
 }
 
 .detail-col-main {
-  flex: 3 1 0;
+  flex: 7 1 0;
 }
 
 .detail-col-side {
-  flex: 2 1 0;
+  flex: 4 1 0;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -1698,7 +1709,7 @@ p {
   stroke-dasharray: 1;
   /* --start is set by the component: the run-up on the left is already there at the start. */
   stroke-dashoffset: var(--start, 1);
-  animation: envelope-trail 3.2s cubic-bezier(0.2, 0.5, 0.55, 1) forwards;
+  animation: envelope-trail 2.4s cubic-bezier(0.2, 0.5, 0.55, 1) forwards;
 }
 
 @keyframes envelope-trail {
@@ -2011,7 +2022,7 @@ p {
    Volume 2, since --pink is re-pointed per volume), underlined so they read as links. */
 .detail-col a {
   color: var(--pink);
-  font-weight: 600;
+  font-weight: 400;
   text-decoration: underline;
   text-underline-offset: 2px;
   text-decoration-thickness: 1.5px;
@@ -2114,19 +2125,19 @@ p {
     transform: scale(1, 1) skew(0deg, 0deg);
   }
   14% {
-    transform: scale(1.06, 0.93) skew(-2.4deg, -1deg);
+    transform: scale(1.035, 0.96) skew(-1.3deg, -0.5deg);
   }
   30% {
-    transform: scale(0.96, 1.05) skew(2deg, 0.9deg);
+    transform: scale(0.98, 1.028) skew(1.1deg, 0.5deg);
   }
   46% {
-    transform: scale(1.03, 0.975) skew(-1.2deg, -0.5deg);
+    transform: scale(1.016, 0.987) skew(-0.65deg, -0.3deg);
   }
   62% {
-    transform: scale(0.99, 1.015) skew(0.7deg, 0.3deg);
+    transform: scale(0.995, 1.008) skew(0.4deg, 0.15deg);
   }
   80% {
-    transform: scale(1.004, 0.996) skew(-0.3deg, -0.1deg);
+    transform: scale(1.002, 0.998) skew(-0.15deg, -0.05deg);
   }
   100% {
     transform: scale(1, 1) skew(0deg, 0deg);
