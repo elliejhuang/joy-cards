@@ -207,11 +207,15 @@ export default function App() {
             Dartmouth College
           </a>
           , and published in volumes as <em>The Little Book of Joy</em>. Everything here is free to use, adapt, and
-          share; printed copies of the books are available from our{' '}
-          <a href={BUY_URL} target="_blank" rel="noreferrer">
-            local independent bookstore
-          </a>{' '}
-          in Hanover, NH.
+          share
+          <span className="desk-only">
+            ; printed copies of the books are available from our{' '}
+            <a href={BUY_URL} target="_blank" rel="noreferrer">
+              local independent bookstore
+            </a>{' '}
+            in Hanover, NH
+          </span>
+          .
         </p>
 
         <div className="footer-ask">

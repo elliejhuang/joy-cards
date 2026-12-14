@@ -2357,3 +2357,100 @@ p {
 .btn-pink.btn-plain:not(:disabled):not([aria-disabled='true']):active {
   transform: scale(0.97);
 }
+
+/* ---------- Phone: a one-card app ----------
+   On a phone the site is just the deck: deal a card, read it, shuffle for another. The
+   archive grid, search, suggesting, the PDF and the books are desktop's. Hidden with CSS
+   rather than removed, so resizing a window never loses anything. */
+@media (max-width: 560px) {
+  .hero-actions,
+  .scroll-cue,
+  .desk-only,
+  .cards,
+  .footer-ask,
+  .footer-links {
+    display: none;
+  }
+  .hero {
+    padding-top: 48px;
+  }
+  /* A bigger deck: the card is the whole point here. */
+  .stack-wrap {
+    width: 100%;
+    margin-top: 32px;
+  }
+  .footer {
+    margin-top: 24px;
+    padding-top: 88px;
+  }
+  .hero-sub {
+    font-size: 18px;
+  }
+  /* The one control on the page: a comfortable thumb target. */
+  .shuffle {
+    margin-top: 32px;
+    padding: 12px 26px;
+    font-size: 17px;
+  }
+  .footer-row {
+    justify-content: center;
+  }
+
+  /* The card, compact: art becomes a short band, text steps down a size, and the sections
+     sit tighter, so most cards fit in a screen or a screen and a bit. */
+  .modal-layer {
+    padding: 12px;
+  }
+  .detail {
+    height: auto;
+    max-height: calc(100dvh - 24px);
+  }
+  .detail-inner {
+    max-height: calc(100dvh - 24px);
+  }
+  .detail-art {
+    flex: 0 0 150px;
+    padding: 14px 20px 10px;
+  }
+  .detail-illo {
+    min-height: 0;
+    margin: 4px 0 0;
+  }
+  .detail-body {
+    padding: 18px 20px 0;
+  }
+  .detail-head {
+    padding-right: 0;
+    padding-bottom: 12px;
+  }
+  .detail-title {
+    font-size: 28px;
+    line-height: 32px;
+  }
+  .detail-by {
+    margin-top: 2px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .detail-cols {
+    gap: 14px;
+    padding-top: 12px;
+    padding-bottom: 22px;
+  }
+  .detail-col-side {
+    gap: 14px;
+  }
+  .detail-col p {
+    margin-top: 6px;
+    font-size: 14.5px;
+    line-height: 21px;
+  }
+  .detail-col .subhead {
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .detail-close {
+    top: 10px;
+    right: 10px;
+  }
+}
