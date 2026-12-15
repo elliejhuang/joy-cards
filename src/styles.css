@@ -2735,8 +2735,8 @@ p {
 
 .send-wrap[data-state='sending'] .send-ring {
   opacity: 1;
-  transition: opacity 200ms ease 300ms;
-  animation: send-turn 900ms linear infinite;
+  transition: opacity 180ms ease 240ms;
+  animation: send-turn 700ms linear infinite;
 }
 
 @keyframes send-turn {

@@ -31,11 +31,13 @@ const TITLE_HINT_SHORT = 'e.g. “Class Pet”, “Road Trip”'
 /** One example for the narrowest phones, where even two run past the field's edge. */
 const TITLE_HINT_MIN = 'e.g. “Class Pet”'
 
-/** The least time Submit spends saying "Sending…", in ms: long enough to read, so an instant
- *  reply doesn't look like the button glitched. */
-const SEND_MS = 800
+/** How long Submit spends as the circle with its turning ring before the tick, in ms. The
+ *  save itself takes Google about 3s, so nothing waits for it: the tick and the thank-you
+ *  screen come on this clock, and the save finishes in the background (see submit). */
+const SEND_MS = 650
 // How long the tick and its dots hold in the button before the thank-you screen.
-const SENT_MS = 750
+const SENT_MS = 650
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 const ENDPOINT = import.meta.env.VITE_SHEET_ENDPOINT as string | undefined
 const SECRET = import.meta.env.VITE_SHEET_SECRET as string | undefined
@@ -68,6 +70,9 @@ async function sendSuggestion(s: Suggestion): Promise<boolean> {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(SECRET ? { ...s, secret: SECRET } : s),
+      // The thank-you screen shows before the save is back, so someone may close the tab
+      // straight away; keepalive lets the request finish anyway.
+      keepalive: true,
       redirect: 'follow', // Apps Script answers with a 302 to its own result URL
     })
     const ok = res.ok && ((await res.json().catch(() => ({ ok: res.ok }))) as { ok?: boolean }).ok !== false
@@ -152,17 +157,32 @@ export function SuggestModal({ onClose: leave }: { onClose: () => void }) {
       return
     }
     setSending(true)
-    // Sending happens in the Submit button, with the form still in place behind it; the
-    // result fades in once the request is back (and not sooner than SEND_MS).
-    const [ok] = await Promise.all([sendSuggestion(form), new Promise((r) => setTimeout(r, SEND_MS))])
-    if (ok) {
-      setSent(true)
-      await new Promise((r) => setTimeout(r, SENT_MS))
+    // Optimistic: the save goes to Google's sheet script, which takes about 3s, and
+    // almost never fails. So the button shows the tick on its own clock and the
+    // thank-you screen follows, while the save finishes in the background. If it does
+    // fail, whatever is showing switches to the "didn't go through" screen (the card is
+    // kept in this browser either way). A failure that is already back before the tick,
+    // such as being offline, goes straight there instead.
+    let result: boolean | undefined
+    const request = sendSuggestion(form).then((ok) => (result = ok))
+    // Read through a function: TypeScript can't see the promise change `result` between awaits.
+    const failedAlready = () => result === false
+    const fail = () => {
+      setSending(false)
+      setSent(false)
+      setFailed(true)
+      setStep(3)
     }
+    await wait(SEND_MS)
+    if (failedAlready()) return fail()
+    setSent(true)
+    await wait(SENT_MS)
+    if (failedAlready()) return fail()
     setSending(false)
     setSent(false)
-    setFailed(!ok)
+    setFailed(false)
     setStep(3)
+    if (!(await request)) setFailed(true)
   }
 
   // Every step is the same box, the celebration included — it used to shrink to its
