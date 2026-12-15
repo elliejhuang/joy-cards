@@ -1198,6 +1198,42 @@ p {
   }
 }
 
+/* The way out is quicker than the way in (150ms against 240ms): the system is responding,
+   not presenting. `forwards` holds the last frame until the modal leaves the page. */
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+.modal-layer.is-closing .scrim {
+  animation: fade-out 150ms var(--ease-out) forwards;
+}
+
+.modal-layer.is-closing .dialog {
+  animation: pop-out 150ms var(--ease-out) forwards;
+}
+
+/* Each step of the suggest flow after the first arrives with a short fade and a small lift,
+   so the same-sized box doesn't just flip to different content. */
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.suggest-form.step-in {
+  animation: step-in 200ms var(--ease-out);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -2430,7 +2466,14 @@ p {
   font-size: 15px;
   font-weight: 600;
   line-height: 20px;
+  /* The line is always on the page, empty until needed, so the message arriving moves
+     nothing; only its text fades in. */
+  min-height: 20px;
   color: var(--pink);
+}
+
+.field-note > span {
+  display: block;
   animation: note-in 200ms var(--ease-out);
 }
 
@@ -2658,5 +2701,35 @@ p {
   }
   .fold[data-open='true'] .fold-btn {
     min-height: 40px;
+  }
+}
+
+/* ---------- Reduced motion, put back where it helps ---------- */
+
+/* The blanket rule up top removes every animation. Reduced motion means gentler, not none:
+   a fade tells you something appeared, and a colour change tells you what's wrong. So the
+   fades and the field colours stay; every movement (the shake, the lift, the flight) stays
+   off. Placed last so it wins over the earlier rules of the same weight. */
+@media (prefers-reduced-motion: reduce) {
+  .dialog,
+  .suggest-form.step-in,
+  .field-note > span {
+    animation: fade 200ms ease-out !important;
+  }
+  .modal-layer.is-closing .scrim,
+  .modal-layer.is-closing .dialog {
+    animation: fade-out 120ms ease-out forwards !important;
+  }
+  .field,
+  .well {
+    transition:
+      border-color 200ms ease,
+      background-color 200ms ease !important;
+  }
+  /* The shake was still playing under reduced motion: its own !important out-ranks the
+     blanket rule above on specificity. */
+  .btn-pink.shake-no,
+  .btn-pink.shake-no:hover {
+    animation: none !important;
   }
 }

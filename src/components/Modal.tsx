@@ -4,6 +4,8 @@ type Props = {
   onClose: () => void
   label: string
   className?: string
+  /** True while the caller plays an exit before unmounting; fades the scrim and box out. */
+  closing?: boolean
   children: ReactNode
 }
 
@@ -25,7 +27,7 @@ const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]:not([tab
 
 /** Scrim + centered dialog. Esc and scrim click close; body scroll is locked while open;
  *  Tab stays inside the dialog and the page behind it is inert. */
-export function Modal({ onClose, label, className = '', children }: Props) {
+export function Modal({ onClose, label, className = '', closing = false, children }: Props) {
   const layerRef = useRef<HTMLDivElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
 
@@ -90,7 +92,7 @@ export function Modal({ onClose, label, className = '', children }: Props) {
   }, [onClose])
 
   return (
-    <div className="modal-layer" ref={layerRef}>
+    <div className={`modal-layer${closing ? ' is-closing' : ''}`} ref={layerRef}>
       <div className="scrim" onClick={onClose} />
       <div
         ref={dialogRef}

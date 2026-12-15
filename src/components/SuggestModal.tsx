@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { Modal } from './Modal'
 
 export type Suggestion = {
@@ -77,7 +77,27 @@ async function sendSuggestion(s: Suggestion): Promise<boolean> {
   }
 }
 
-export function SuggestModal({ onClose }: { onClose: () => void }) {
+/** How long the exit plays before the modal leaves the page, in ms: quicker than the 240ms entrance. */
+const EXIT_MS = 150
+
+export function SuggestModal({ onClose: leave }: { onClose: () => void }) {
+  // Closing plays a short exit (the scrim and box fade out) before the modal actually leaves.
+  // Every way out — Escape, the scrim, the X, Done — goes through this one function.
+  const [closing, setClosing] = useState(false)
+  const closingRef = useRef(false)
+  const onClose = useCallback(() => {
+    if (closingRef.current) return
+    closingRef.current = true
+    setClosing(true)
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.setTimeout(leave, still ? 0 : EXIT_MS)
+  }, [leave])
+  // Steps after the first fade in. The first one doesn't: the box is already popping in around it.
+  const entered = useRef(false)
+  useEffect(() => {
+    entered.current = true
+  }, [])
+  const stepIn = entered.current ? ' step-in' : ''
   // 1: write the card · 2: leave an email · 3: confirmation that it actually went through
   const [step, setStep] = useState<1 | 2 | 3>(1)
   const [sending, setSending] = useState(false)
@@ -148,9 +168,9 @@ export function SuggestModal({ onClose }: { onClose: () => void }) {
   // own content, which made the last screen of the flow a different object from the
   // four before it.
   return (
-    <Modal onClose={onClose} label="Suggest a Joy Card" className="suggest">
+    <Modal onClose={onClose} label="Suggest a Joy Card" className="suggest" closing={closing}>
       {step === 1 ? (
-        <form className="suggest-form" onSubmit={next}>
+        <form key="write" className={`suggest-form${stepIn}`} onSubmit={next}>
           <div className="suggest-head">
             <div className="suggest-head-main">
               <div className="subhead">Name your card</div>
@@ -247,9 +267,9 @@ export function SuggestModal({ onClose }: { onClose: () => void }) {
           </div>
         </form>
       ) : step === 2 && sending ? (
-        <Sending />
+        <Sending key="sending" className={stepIn} />
       ) : step === 2 ? (
-        <form className="suggest-form" onSubmit={submit} noValidate>
+        <form key="email" className={`suggest-form${stepIn}`} onSubmit={submit} noValidate>
           {/* No unicorn on this step — it belongs to the celebration — so the block
               left-aligns rather than floating centred around nothing. */}
           <div className="thanks thanks-start">
@@ -269,11 +289,10 @@ export function SuggestModal({ onClose }: { onClose: () => void }) {
               autoFocus
             />
             {/* Our own message, in place of the browser's "please include an @" bubble. */}
-            {emailTried && !emailOk && (
-              <p className="field-note" id="email-note" role="alert">
-                Please enter a valid email address, like name@email.com
-              </p>
-            )}
+            {/* The line is always there, so the message arriving doesn't move anything. */}
+            <p className="field-note" id="email-note" role="alert">
+              {emailTried && !emailOk && <span>Please enter a valid email address, like name@email.com</span>}
+            </p>
 
           </div>
 
@@ -292,7 +311,7 @@ export function SuggestModal({ onClose }: { onClose: () => void }) {
           </div>
         </form>
       ) : failed ? (
-        <div className="suggest-form">
+        <div key="failed" className={`suggest-form${stepIn}`}>
           <div className="thanks">
             <Warn />
             <h2 className="thanks-title">That didn’t go through</h2>
@@ -318,7 +337,7 @@ export function SuggestModal({ onClose }: { onClose: () => void }) {
       ) : (
         /* The celebration. No footer buttons by design — the only way out is the X,
            so the screen stays a moment of arrival rather than another form step. */
-        <div className="suggest-form celebrate">
+        <div key="done" className={`suggest-form celebrate${stepIn}`}>
           <Confetti />
           <button type="button" className="icon-btn celebrate-close" onClick={onClose} aria-label="Close" autoFocus>
             <svg width="18" height="18" viewBox="0 0 20 20">
@@ -529,7 +548,7 @@ const PLANE_PATH =
  * trail as the envelope on the step before. Reduced motion gets the plane sitting at the
  * start of its route.
  */
-function Sending() {
+function Sending({ className = '' }: { className?: string }) {
   const motion = useRef<SVGAnimateMotionElement>(null)
   const statusRef = useRef<HTMLDivElement>(null)
   // The Submit button that was focused has just left the page; take focus here so Tab
@@ -555,7 +574,7 @@ function Sending() {
     </g>
   )
   return (
-    <div className="suggest-form">
+    <div className={`suggest-form${className}`}>
       <div className="thanks sending" role="status" tabIndex={-1} ref={statusRef}>
         <svg className="plane-stage" viewBox="0 0 420 200" aria-hidden="true">
           {reduce ? (
