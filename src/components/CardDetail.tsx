@@ -310,6 +310,10 @@ export function CardDetail({ card, prev, next, onClose, onStep, origin }: Props)
 
   return (
     <Modal onClose={onClose} label={card.title} className="detail">
+      {/* Stepping with the arrow keys or a swipe swaps the card; announce which one. */}
+      <span className="sr-only" role="status" aria-live="polite">
+        {card.title}
+      </span>
       <button className="icon-btn detail-close" onClick={onClose} aria-label="Close">
         <svg width="18" height="18" viewBox="0 0 20 20">
           <path d="M4 4 L16 16 M16 4 L4 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />

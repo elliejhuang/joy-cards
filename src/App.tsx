@@ -170,7 +170,7 @@ export default function App() {
               {visible.map((c) => (
                 <button key={c.id} className="tile" data-vol={c.vol} onClick={(e) => openCard(c.id, e)}>
                   <span className="tile-art">
-                    <Illustration src={c.image} className="tile-illo" />
+                    <Illustration src={c.image} className="tile-illo" lazy />
                   </span>
                   <span className="tile-meta">
                     <span className="tile-title">{c.title}</span>

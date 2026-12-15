@@ -135,7 +135,13 @@ export function ScrollArea({
 
   return (
     <div className="scroll-area">
-      <div className={className} ref={viewRef}>
+      {/* Focusable only while it actually scrolls, so keyboard users can scroll it with the
+          arrow keys and Space (Safari and Firefox don't make scrollers focusable on their own). */}
+      <div
+        className={className}
+        ref={viewRef}
+        {...(on ? { tabIndex: 0, role: 'region', 'aria-label': 'Card text' } : {})}
+      >
         {children}
       </div>
       {on && (

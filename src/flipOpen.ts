@@ -41,6 +41,7 @@ export function flipOpen(origin: HTMLElement, dialog: HTMLElement): () => void {
   const clone = origin.cloneNode(true) as HTMLElement
   clone.removeAttribute('id')
   clone.setAttribute('aria-hidden', 'true')
+  clone.inert = true // a copy for the animation only: never a Tab stop
   Object.assign(clone.style, {
     position: 'fixed',
     inset: 'auto', // must come before left/top: the shorthand would reset them

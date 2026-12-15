@@ -132,6 +132,10 @@ export function HeroDeck({ hero, onOpen, onShuffle }: Props) {
         </svg>
         Shuffle
       </button>
+      {/* The deck swaps its front card silently; say which card is now on top. */}
+      <span className="sr-only" role="status" aria-live="polite">
+        {hero.title}
+      </span>
     </>
   )
 }

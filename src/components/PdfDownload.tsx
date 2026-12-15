@@ -53,6 +53,7 @@ type Props = {
 export function PdfDownload({ className, label, up }: Props) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLSpanElement>(null)
+  const btn = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!open) return
@@ -60,7 +61,12 @@ export function PdfDownload({ className, label, up }: Props) {
       if (!root.current?.contains(e.target as Node)) setOpen(false)
     }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'Escape') {
+        // The list is about to leave the page; if focus was inside it, hand focus back to the
+        // button that opened it so keyboard users don't land on <body>.
+        if (root.current?.contains(document.activeElement)) btn.current?.focus()
+        setOpen(false)
+      }
     }
     document.addEventListener('pointerdown', onDown)
     document.addEventListener('keydown', onKey)
@@ -98,25 +104,26 @@ export function PdfDownload({ className, label, up }: Props) {
       {/* With a mouse, hover has already opened it by the time the click lands, so a click
           must not toggle it shut again; on touch and keyboard the click is the only opener. */}
       <button
+        ref={btn}
         type="button"
         className={className}
-        aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => setOpen((o) => (hoverable() ? true : !o))}
+        // A keyboard press (detail 0) always toggles; a mouse click on a hover device only opens.
+        onClick={(e) => setOpen((o) => (hoverable() && e.detail !== 0 ? true : !o))}
       >
         {label}
       </button>
       {open && (
         <span className="pdf-pop-wrap">
-          <span className="pdf-pop" role="menu">
+          <span className="pdf-pop">
             {PDFS.map((p) =>
               p.url ? (
-                <a key={p.vol} className="pdf-item" role="menuitem" href={p.url} download data-vol={p.vol} onClick={() => setOpen(false)}>
+                <a key={p.vol} className="pdf-item" href={p.url} download data-vol={p.vol} onClick={() => setOpen(false)}>
                   {p.label}
                   <DownloadIcon />
                 </a>
               ) : (
-                <span key={p.vol} className="pdf-item" role="menuitem" aria-disabled="true" data-vol={p.vol}>
+                <span key={p.vol} className="pdf-item" aria-disabled="true" data-vol={p.vol}>
                   {p.label}
                   <DownloadIcon />
                 </span>

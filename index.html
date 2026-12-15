@@ -8,9 +8,11 @@
       name="description"
       content="A crowdsourced collection of tiny ways to bring joy into teaching and learning. A project by the Joy Lab at Dartmouth College."
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&display=swap" rel="stylesheet" />
+    <!-- The fonts the first screen paints with: found now, not after the CSS has loaded. -->
+    <link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/national-2-regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/national-2-medium.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/national-2-bold.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <div id="root"></div>

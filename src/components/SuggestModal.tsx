@@ -531,6 +531,12 @@ const PLANE_PATH =
  */
 function Sending() {
   const motion = useRef<SVGAnimateMotionElement>(null)
+  const statusRef = useRef<HTMLDivElement>(null)
+  // The Submit button that was focused has just left the page; take focus here so Tab
+  // doesn't start over from the top of the document.
+  useEffect(() => {
+    statusRef.current?.focus({ preventScroll: true })
+  }, [])
   const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   // Not in the same breath as the first render: an SVG's animation clock only starts once it
   // has been on screen for a moment, and a beginElement() before that is ignored.
@@ -550,7 +556,7 @@ function Sending() {
   )
   return (
     <div className="suggest-form">
-      <div className="thanks sending" role="status">
+      <div className="thanks sending" role="status" tabIndex={-1} ref={statusRef}>
         <svg className="plane-stage" viewBox="0 0 420 200" aria-hidden="true">
           {reduce ? (
             <g transform="translate(60 148) rotate(-18)">{plane}</g>
