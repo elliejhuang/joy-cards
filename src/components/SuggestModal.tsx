@@ -33,7 +33,9 @@ const TITLE_HINT_MIN = 'e.g. “Class Pet”'
 
 /** The least time Submit spends saying "Sending…", in ms: long enough to read, so an instant
  *  reply doesn't look like the button glitched. */
-const SEND_MS = 600
+const SEND_MS = 800
+// How long the tick and its dots hold in the button before the thank-you screen.
+const SENT_MS = 750
 
 const ENDPOINT = import.meta.env.VITE_SHEET_ENDPOINT as string | undefined
 const SECRET = import.meta.env.VITE_SHEET_SECRET as string | undefined
@@ -85,7 +87,7 @@ export function SuggestModal({ onClose: leave }: { onClose: () => void }) {
   // 1: write the card · 2: leave an email · 3: confirmation that it actually went through
   const [step, setStep] = useState<1 | 2 | 3>(1)
   const [sending, setSending] = useState(false)
-  const sendButton = useRef<HTMLButtonElement>(null)
+  const [sent, setSent] = useState(false)
   const [failed, setFailed] = useState(false)
   // Every view after the first fades in, Back to step 1 included. The first one doesn't: the box
   // is already popping in around it. Decided from state, not on every render, so typing on
@@ -153,8 +155,12 @@ export function SuggestModal({ onClose: leave }: { onClose: () => void }) {
     // Sending happens in the Submit button, with the form still in place behind it; the
     // result fades in once the request is back (and not sooner than SEND_MS).
     const [ok] = await Promise.all([sendSuggestion(form), new Promise((r) => setTimeout(r, SEND_MS))])
-    if (ok) await flyOff(sendButton.current)
+    if (ok) {
+      setSent(true)
+      await new Promise((r) => setTimeout(r, SENT_MS))
+    }
     setSending(false)
+    setSent(false)
     setFailed(!ok)
     setStep(3)
   }
@@ -297,29 +303,30 @@ export function SuggestModal({ onClose: leave }: { onClose: () => void }) {
               <Dots filled={2} />
               <span>Step 2 of 2</span>
             </div>
-            {/* Both labels share one cell, so the button is as wide as the longer one and
-                doesn't change size when it starts sending. */}
-            <button
-              ref={sendButton}
-              className="btn-pink btn-plain btn-send"
-              type="submit"
-              aria-disabled={!emailOk}
-              aria-busy={sending}
-              data-sending={sending || undefined}
-            >
-              <span className="send-label" aria-hidden={sending}>
-                Submit
-              </span>
-              <span className="send-label send-busy" aria-hidden={!sending}>
-                <span className="send-flight">
-                  <PlaneTrail />
-                  <PlaneIcon />
+            {/* The button keeps its box while it sends; only its visible shape draws in to a
+                circle, so nothing beside it moves. */}
+            <span className="send-wrap" data-state={sent ? 'sent' : sending ? 'sending' : undefined}>
+              <button
+                className="btn-pink btn-plain btn-send"
+                type="submit"
+                aria-disabled={!emailOk}
+                aria-busy={sending}
+              >
+                <span className="send-label">Submit</span>
+                <span className="send-icon" aria-hidden="true">
+                  <SendEnvelope />
+                  <SendTick />
                 </span>
-                Sending…
+              </button>
+              <SendRing />
+              <span className="send-burst" aria-hidden="true">
+                {BURST.map((d, i) => (
+                  <i key={i} style={d} />
+                ))}
               </span>
-            </button>
+            </span>
             <span className="sr-only" role="status">
-              {sending ? 'Sending your card…' : ''}
+              {sent ? 'Sent' : sending ? 'Sending your card…' : ''}
             </span>
           </div>
         </form>
@@ -397,6 +404,59 @@ function BackArrow({ flip = false }: { flip?: boolean }) {
   )
 }
 
+/** A small drawn envelope, the same pencil line as the Back and Next arrows. */
+function SendEnvelope() {
+  return (
+    <svg className="send-envelope" width="22" height="18" viewBox="0 0 22 18" aria-hidden="true">
+      <path
+        d="M2.6 3.4 C8.4 3 13.6 3.1 19.4 3.3 C19.6 7.4 19.5 10.8 19.3 14.4 C13.6 14.7 8.4 14.6 2.7 14.3 C2.5 10.9 2.4 7.1 2.6 3.4 Z M2.9 3.8 C5.8 6.6 8.4 8.6 11 9.9 C13.7 8.5 16.4 6.4 19.1 3.7"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+/** The ring round the outside of the circle while it sends: a pale track and a pink quarter. */
+function SendRing() {
+  return (
+    <svg className="send-ring" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="29.5" fill="none" stroke="currentColor" strokeOpacity="0.2" strokeWidth="2.5" />
+      <circle
+        cx="32"
+        cy="32"
+        r="29.5"
+        pathLength="1"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeDasharray="0.25 1"
+      />
+    </svg>
+  )
+}
+
+/** The tick, in the same pencil line as the Back and Next arrows. It draws itself in. */
+function SendTick() {
+  return (
+    <svg className="send-check" width="22" height="22" viewBox="0 0 26 26" aria-hidden="true">
+      <path
+        d="M6.8 13.8 C8.6 15.2 9.9 16.6 11.1 18.3 C13.5 14 16.4 10.3 19.8 7.4"
+        pathLength="1"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 /**
  * Step 2's envelope: it sits at the left above the heading, its flap flips open, and a small
  * letter pops up out of it and stays there. Drawn in the same pink line work as the unicorn.
@@ -456,62 +516,6 @@ function EnvelopeOpen() {
   )
 }
 
-/**
- * Once the card has gone, the plane flies the rest of the way off before the thank-you
- * screen. It starts from wherever the loop has it (read from the computed style), so it
- * never jumps back to rest first; if it was mid-fade, it just carries on out of sight.
- * Speeds up as it goes, like something thrown. Skipped under reduced motion.
- */
-async function flyOff(button: HTMLButtonElement | null) {
-  const plane = button?.querySelector<SVGSVGElement>('.send-plane')
-  if (!plane || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const now = getComputedStyle(plane)
-  const flight = plane.animate(
-    [
-      { transform: now.transform, opacity: now.opacity },
-      { transform: 'translate(30px, -18px) rotate(-18deg)', opacity: 0 },
-    ],
-    { duration: 300, easing: 'cubic-bezier(0.4, 0, 0.7, 0.2)', fill: 'forwards' },
-  )
-  await flight.finished.catch(() => {})
-}
-
-/** The pencil swoosh the plane leaves behind as it takes off: a short line with a little
- *  curl in it, ending at the plane's tail. It draws in from the left (stroke-dashoffset on a
- *  path of length 1) in step with the plane's loop, then fades. */
-function PlaneTrail() {
-  return (
-    <svg className="send-trail" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true">
-      <path
-        d="M1.5 11 C4.5 12.2 7.8 11.6 10.6 9.6 C11.9 8.7 12.9 9.1 12.4 10.1 C11.9 11 10.6 10.5 11.3 9.2 C13.2 6.9 16 5.6 19 5.2"
-        pathLength="1"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-/** A folded paper plane in the same pencil line as the Back and Next arrows: a light,
- *  slightly uneven stroke with round ends, and a fold line down the middle. */
-function PlaneIcon() {
-  return (
-    <svg className="send-plane" width="22" height="18" viewBox="0 0 26 21" aria-hidden="true">
-      <path
-        d="M2.8 3 C9.6 5.4 16.6 7.7 23.4 9.5 C17.8 11.3 12.6 13.8 7.6 17.2 C8 14.6 8.5 12.6 9.3 10.8 C7.3 8.1 5.1 5.6 2.8 3 Z M9.3 10.8 C13.9 10.3 18.7 9.9 23.4 9.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
 function Warn() {
   return (
     <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">
@@ -523,6 +527,21 @@ function Warn() {
 }
 
 const CONFETTI_COLOURS = ['#E5238C', '#C9A7F5', '#7A3FD4', '#B9F0EC', '#FFC8E4', '#FFD166']
+
+/** The dots that pop out round the tick: eight, evenly round the circle with a little
+ *  wobble in angle and distance, in the confetti colours. Each flies from the circle's
+ *  ring (--x0, --y0) to a little way out (--x1, --y1). */
+const BURST: CSSProperties[] = Array.from({ length: 8 }, (_, i) => {
+  const a = ((i * 45 + (i % 2 ? 12 : -6)) * Math.PI) / 180
+  const far = 48 + (i % 3) * 6
+  return {
+    background: CONFETTI_COLOURS[i % CONFETTI_COLOURS.length],
+    '--x0': `${Math.cos(a) * 32}px`,
+    '--y0': `${Math.sin(a) * 32}px`,
+    '--x1': `${Math.cos(a) * far}px`,
+    '--y1': `${Math.sin(a) * far}px`,
+  } as CSSProperties
+})
 
 /**
  * Falls once behind the celebration and settles in a heap along the bottom edge.

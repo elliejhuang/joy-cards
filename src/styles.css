@@ -1381,6 +1381,9 @@ p {
   flex: 1;
   min-height: 240px;
   margin: 10px 0 2px;
+  /* A quarter bigger than the box it sits in. The drawings are 4:3 with air round them, so
+     the widest one (about 316px of a 370px box) still lands inside the panel at 395px. */
+  transform: scale(1.25);
 }
 
 .detail-body {
@@ -2213,7 +2216,8 @@ p {
     right: 16px;
   }
   .detail-art {
-    flex: 0 0 300px;
+    /* A quarter taller than it was (300px), so the drawing is a quarter bigger. */
+    flex: 0 0 375px;
   }
   .detail-body {
     padding: 32px 24px 0;
@@ -2612,127 +2616,194 @@ p {
   outline: none;
 }
 
-/* ---------- Sending, inside the Submit button ---------- */
-
-/* "Submit" and "Sending…" sit in the same grid cell; only one shows. The paper plane
-   rocks forward and back while it waits, small enough to read as a busy state, not a show. */
-.btn-send {
+/* ---------- Sending: the Submit button shrinks onto its envelope ----------
+   One pass, nothing to watch on repeat. Submit carries a small drawn envelope at its
+   right end. On send, the label blurs away and the pill draws in to a circle round that
+   envelope, at the right end where the button already finishes (so it lines up with
+   the form's right edge rather than floating in the middle). A thin pink ring turns
+   round the outside of the circle while it sends. When the card is in, the
+   envelope gives way to a drawn tick, the circle gives a small pop and the dots fly out,
+   then the thank-you screen takes over. The button keeps its box throughout, so Back and
+   the step dots never move. */
+.send-wrap {
+  position: relative;
   display: inline-grid;
 }
 
-.send-label {
-  grid-area: 1 / 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  /* The swap blurs and scales a touch, so the new label forms in place instead of the two
-     words showing on top of each other halfway through. */
+.btn-send {
+  gap: 10px;
+  /* The icon's centre sits 26px in from the right edge (15px padding + half its 22px): the centre of the circle the
+     pill shrinks to. */
+  padding: 0 15px 0 24px;
+  /* Sized by its content, not the usual 140px minimum: a minimum would centre the label
+     and envelope and pull the envelope off the circle's centre. */
+  min-width: 0;
+  /* The visible shape. At rest it is drawn a little outside the button so the shadow
+     isn't cut; sending pulls it in to a 52px circle at the right end. */
+  clip-path: inset(-12px round 28px);
   transition:
-    opacity 200ms var(--ease-out),
-    transform 200ms var(--ease-out),
-    filter 200ms var(--ease-out);
+    clip-path 380ms cubic-bezier(0.77, 0, 0.175, 1),
+    transform 160ms var(--ease-out),
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease,
+    opacity 160ms ease;
 }
 
-.btn-send .send-busy,
-.btn-send[data-sending] .send-label:not(.send-busy) {
-  opacity: 0;
-  transform: scale(0.96);
-  filter: blur(2px);
-}
-
-.btn-send[data-sending] .send-busy {
-  opacity: 1;
-  transform: none;
-  filter: none;
-}
-
-.btn-send[data-sending] {
+.send-wrap[data-state] .btn-send {
+  clip-path: inset(0 0 0 calc(100% - 52px) round 26px);
+  transform-origin: calc(100% - 26px) 50%;
   cursor: progress;
 }
 
-.send-plane {
-  flex: none;
+.send-label {
+  transition:
+    opacity 150ms ease,
+    filter 150ms ease,
+    transform 150ms ease;
 }
 
-.btn-send[data-sending] .send-plane {
-  animation: plane-fly 1100ms cubic-bezier(0.65, 0, 0.35, 1) infinite;
+.send-wrap[data-state] .send-label {
+  opacity: 0;
+  filter: blur(3px);
+  transform: scale(0.94);
 }
 
-/* The trail sits behind and to the left of the plane, out of the layout, so the label
-   doesn't move. Hidden at rest (fully dashed off), which is also how it stays under
-   reduced motion, when the loop doesn't run. */
-.send-flight {
+/* The envelope and the tick share one 22px slot; only one shows. */
+.send-icon {
   position: relative;
-  display: inline-flex;
+  display: grid;
+  flex: none;
+  width: 22px;
+  height: 22px;
 }
 
-.send-trail {
-  position: absolute;
-  left: -18px;
-  top: 4px;
-  opacity: 0.85;
-  overflow: visible;
+.send-envelope,
+.send-check {
+  grid-area: 1 / 1;
+  margin: auto;
+  transition:
+    opacity 150ms ease,
+    filter 150ms ease,
+    transform 150ms var(--ease-out);
+}
+
+.send-check {
+  opacity: 0;
+}
+
+.send-wrap[data-state='sent'] .send-envelope {
+  opacity: 0;
+  filter: blur(2px);
+  transform: scale(0.7);
+}
+
+.send-wrap[data-state='sent'] .send-check {
+  opacity: 1;
+}
+
+/* The tick draws itself in (at rest it is fully drawn, so reduced motion just shows it). */
+.send-check path {
   stroke-dasharray: 1;
-  stroke-dashoffset: 1;
+  stroke-dashoffset: 0;
 }
 
-.btn-send[data-sending] .send-trail {
-  animation: trail-draw 1100ms linear infinite;
+.send-wrap[data-state='sent'] .send-check path {
+  animation: send-tick 320ms var(--ease-out) 80ms backwards;
 }
 
-/* Same 1100ms clock as plane-fly: nothing while the plane sits still, drawn in as it dips
-   and lifts off (fast, then easing to the end), faded while it is gone, gone again before
-   it glides back in. */
-@keyframes trail-draw {
-  0%,
-  32% {
+@keyframes send-tick {
+  from {
     stroke-dashoffset: 1;
-    opacity: 0.85;
-    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
-  }
-  62% {
-    stroke-dashoffset: 0;
-    opacity: 0.85;
-    animation-timing-function: ease-out;
-  }
-  86% {
-    stroke-dashoffset: 0;
-    opacity: 0;
-  }
-  87%,
-  100% {
-    stroke-dashoffset: 1;
-    opacity: 0;
   }
 }
 
-/* One way only: the plane sits still (which also covers the label swap), dips back a hair,
-   takes off up and to the right as it fades, then glides back in from the left. It never
-   flies backwards, so it reads as sending rather than as stuck. When the card has gone,
-   SuggestModal flies it the rest of the way off before the thank-you screen. */
-@keyframes plane-fly {
-  0%,
-  30% {
-    transform: none;
-    opacity: 1;
+/* While the card sends, a thin pink ring turns round the outside of the circle, on a
+   pale pink track, with the envelope staying put inside. It sits outside the button
+   (which clips), centred on the circle, comes in once the pill has mostly drawn in, and
+   fades as the tick arrives. */
+.send-ring {
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  margin-top: -32px;
+  color: var(--pink);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.send-wrap[data-state='sending'] .send-ring {
+  opacity: 1;
+  transition: opacity 200ms ease 300ms;
+  animation: send-turn 900ms linear infinite;
+}
+
+@keyframes send-turn {
+  to {
+    rotate: 360deg;
   }
-  42% {
-    transform: translate(-1px, 1px) rotate(4deg);
-    opacity: 1;
+}
+
+.send-wrap[data-state='sent'] .btn-send {
+  animation: send-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes send-pop {
+  0% {
+    scale: 1;
   }
-  72% {
-    transform: translate(8px, -7px) rotate(-14deg);
-    opacity: 0;
-  }
-  73% {
-    transform: translate(-8px, 4px) rotate(6deg);
-    opacity: 0;
-    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  40% {
+    scale: 1.1;
   }
   100% {
-    transform: none;
+    scale: 1;
+  }
+}
+
+/* The dots sit outside the button (which clips), centred on the circle. Each one flies
+   from the circle's edge to a little way out and fades, once. */
+.send-burst {
+  position: absolute;
+  right: 26px;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.send-burst i {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.send-burst i:nth-child(3n) {
+  left: -2px;
+  top: -2px;
+  width: 4px;
+  height: 4px;
+}
+
+.send-wrap[data-state='sent'] .send-burst i {
+  animation: send-burst 600ms var(--ease-out) 90ms both;
+}
+
+@keyframes send-burst {
+  0% {
+    opacity: 0;
+    transform: translate(var(--x0), var(--y0)) scale(0.5);
+  }
+  20% {
     opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x1), var(--y1)) scale(1);
   }
 }
 
@@ -2863,7 +2934,8 @@ p {
     padding-bottom: env(safe-area-inset-bottom);
   }
   .detail-art {
-    flex: 0 0 160px;
+    /* A quarter taller than it was (160px), so the drawing is a quarter bigger. */
+    flex: 0 0 200px;
     padding: 18px 24px 14px;
     /* The drag-to-close zone: CardDetail handles every touch here itself. */
     touch-action: none;
@@ -3019,7 +3091,16 @@ p {
       border-color 200ms ease,
       background-color 200ms ease !important;
   }
-  .send-label {
+  /* No shape change or spin: the label fades out, a still ring fades in round the
+     envelope, then the envelope fades to the tick. */
+  .btn-send,
+  .send-wrap[data-state] .btn-send {
+    clip-path: none !important;
+  }
+  .send-label,
+  .send-ring,
+  .send-envelope,
+  .send-check {
     transition: opacity 200ms ease !important;
     transform: none !important;
     filter: none !important;
