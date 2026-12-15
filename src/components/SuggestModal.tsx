@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { Modal, type ModalHandle } from './Modal'
 
 export type Suggestion = {
@@ -31,8 +31,9 @@ const TITLE_HINT_SHORT = 'e.g. “Class Pet”, “Road Trip”'
 /** One example for the narrowest phones, where even two run past the field's edge. */
 const TITLE_HINT_MIN = 'e.g. “Class Pet”'
 
-/** How long the sending screen plays before the result is shown, in ms. */
-const SEND_MS = 1700
+/** The least time Submit spends saying "Sending…", in ms: long enough to read, so an instant
+ *  reply doesn't look like the button glitched. */
+const SEND_MS = 600
 
 const ENDPOINT = import.meta.env.VITE_SHEET_ENDPOINT as string | undefined
 const SECRET = import.meta.env.VITE_SHEET_SECRET as string | undefined
@@ -84,12 +85,13 @@ export function SuggestModal({ onClose: leave }: { onClose: () => void }) {
   // 1: write the card · 2: leave an email · 3: confirmation that it actually went through
   const [step, setStep] = useState<1 | 2 | 3>(1)
   const [sending, setSending] = useState(false)
+  const sendButton = useRef<HTMLButtonElement>(null)
   const [failed, setFailed] = useState(false)
   // Every view after the first fades in, Back to step 1 included. The first one doesn't: the box
   // is already popping in around it. Decided from state, not on every render, so typing on
   // step 1 doesn't restart the fade. (Setting state while rendering is React's own pattern for
   // reacting to a change; it re-renders before anything reaches the screen.)
-  const view = sending ? 'sending' : `${step}-${failed}`
+  const view = `${step}-${failed}`
   const [firstView] = useState(view)
   const [moved, setMoved] = useState(false)
   if (!moved && view !== firstView) setMoved(true)
@@ -148,9 +150,10 @@ export function SuggestModal({ onClose: leave }: { onClose: () => void }) {
       return
     }
     setSending(true)
-    // The sending screen plays for at least its full length, even when the request is
-    // instant: an animation cut off half-way reads as a glitch, not as speed.
+    // Sending happens in the Submit button, with the form still in place behind it; the
+    // result fades in once the request is back (and not sooner than SEND_MS).
     const [ok] = await Promise.all([sendSuggestion(form), new Promise((r) => setTimeout(r, SEND_MS))])
+    if (ok) await flyOff(sendButton.current)
     setSending(false)
     setFailed(!ok)
     setStep(3)
@@ -207,8 +210,6 @@ export function SuggestModal({ onClose: leave }: { onClose: () => void }) {
             </button>
           </div>
 
-          <hr className="rule" />
-
           <div className="suggest-fields">
             <label className="stack stack-main">
               <span className="subhead">Instructions</span>
@@ -258,14 +259,12 @@ export function SuggestModal({ onClose: leave }: { onClose: () => void }) {
             </button>
           </div>
         </form>
-      ) : step === 2 && sending ? (
-        <Sending key="sending" className={stepIn} />
       ) : step === 2 ? (
         <form key="email" className={`suggest-form${stepIn}`} onSubmit={submit} noValidate>
           {/* No unicorn on this step — it belongs to the celebration — so the block
               left-aligns rather than floating centred around nothing. */}
           <div className="thanks thanks-start">
-            <EnvelopeFlight />
+            <EnvelopeOpen />
             <h2 className="thanks-title">One last thing</h2>
             <p className="thanks-sub">Eugene will reach out with further details. What’s a good email to reach you at?</p>
             <input
@@ -278,6 +277,7 @@ export function SuggestModal({ onClose: leave }: { onClose: () => void }) {
               aria-describedby={emailTried && !emailOk ? 'email-note' : undefined}
               value={form.email}
               onChange={set('email')}
+              readOnly={sending}
               autoFocus
             />
             {/* Our own message, in place of the browser's "please include an @" bubble. */}
@@ -290,16 +290,37 @@ export function SuggestModal({ onClose: leave }: { onClose: () => void }) {
 
           <div className="suggest-foot">
             <div className="steps">
-              <button type="button" className="btn-back" onClick={() => setStep(1)}>
+              <button type="button" className="btn-back" onClick={() => setStep(1)} disabled={sending}>
                 <BackArrow />
                 Back
               </button>
               <Dots filled={2} />
               <span>Step 2 of 2</span>
             </div>
-            <button className="btn-pink btn-plain" type="submit" aria-disabled={!emailOk}>
-              Submit
+            {/* Both labels share one cell, so the button is as wide as the longer one and
+                doesn't change size when it starts sending. */}
+            <button
+              ref={sendButton}
+              className="btn-pink btn-plain btn-send"
+              type="submit"
+              aria-disabled={!emailOk}
+              aria-busy={sending}
+              data-sending={sending || undefined}
+            >
+              <span className="send-label" aria-hidden={sending}>
+                Submit
+              </span>
+              <span className="send-label send-busy" aria-hidden={!sending}>
+                <span className="send-flight">
+                  <PlaneTrail />
+                  <PlaneIcon />
+                </span>
+                Sending…
+              </span>
             </button>
+            <span className="sr-only" role="status">
+              {sending ? 'Sending your card…' : ''}
+            </span>
           </div>
         </form>
       ) : failed ? (
@@ -377,236 +398,117 @@ function BackArrow({ flip = false }: { flip?: boolean }) {
 }
 
 /**
- * The envelope, drawn once so it can be reused: pink line work on a pale fill, the same
- * round uneven stroke as the unicorn. Origin is its own centre, so a caller positions it
- * by where the middle should sit.
- */
-function EnvelopeArt() {
-  const pink = { fill: 'none', stroke: '#E5238C', strokeWidth: 3.6, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
-  const lav = { ...pink, stroke: '#C9A7F5' }
-  const body = 'M18 28 C60 24 150 27 210 23 C213 50 211 80 208 100 C150 104 70 101 20 103 C16 78 20 52 18 28 Z'
-  return (
-    <g transform="scale(0.8) translate(-114.5 -58.5)">
-      {/* White underneath the tint, so the trail's run-up doesn't show through the envelope. */}
-      <path d={body} fill="#fff" />
-      <path d={body} fill="#E5238C" fillOpacity="0.1" />
-      <path d={body} {...pink} />
-      <path d="M20 30 C66 60 98 76 113 76 C130 75 166 58 209 26" {...pink} />
-      <path d="M113 92 C106 86 104 80 108 77 C111 75 113 77 113 79 C113 77 116 75 119 77 C123 80 120 86 113 92 Z" {...pink} strokeWidth={2.4} />
-      <path d="M205 4 V20 M197 12 H213" {...lav} strokeWidth={3} />
-      <path d="M24 8 V17 M19.5 12.5 H28.5" {...lav} strokeWidth={2.6} />
-    </g>
-  )
-}
-
-/** How far in from each edge the envelope's centre sits at the start and the end: half the
- *  envelope's width, so its left edge starts flush with the text above and below it. */
-const FLIGHT_INSET = 100
-
-/**
- * The route, left to right across the whole width it has: three long, gentle curves (up, down,
- * up) starting at the very left edge, so the dotted trail begins at the edge of the form. It
- * is built from the measured width, so a wide dialog gets a long flight and a phone a short one.
+ * Step 2's envelope: it sits at the left above the heading, its flap flips open, and a small
+ * letter pops up out of it and stays there. Drawn in the same pink line work as the unicorn.
  *
- * The envelope doesn't start at the left end (half of it would hang out of the box): it
- * starts where the route passes x = FLIGHT_INSET, which is `start`, as a fraction of the
- * route's length. The trail is revealed from that same fraction, so the stretch behind the
- * envelope's starting point is already drawn, hidden under it, and appears as it moves off.
+ * The flap is two shapes: the closed one, in front of the letter, folds flat (first half of
+ * the hinge), then the open one, behind the letter, unfolds upward (second half). One shape
+ * can't do it, because the flap has to pass from in front of the letter to behind it.
+ *
+ * Every piece is drawn in its finished pose and animated *from* the start, so with reduced
+ * motion (no animation at all) the envelope simply sits there open, letter out.
  */
-function flightPath(width: number) {
-  const x1 = Math.max(width - FLIGHT_INSET, FLIGHT_INSET + 160)
-  const curves = 2
-  const step = x1 / curves
-  const rise = 22
-  let d = 'M0 70'
-  const pts: [number, number][] = [[0, 70]]
-  for (let i = 0; i < curves; i++) {
-    const x = i * step
-    const cy = 70 + (i % 2 === 0 ? -rise : rise)
-    const c = [x + step * 0.35, cy, x + step * 0.65, cy, x + step, 70]
-    d += ` C${c.map((n) => n.toFixed(1)).join(' ')}`
-    // Sample the curve to find how far along the route x = FLIGHT_INSET falls.
-    for (let t = 1; t <= 40; t++) {
-      const u = t / 40
-      const m = 1 - u
-      pts.push([
-        m * m * m * x + 3 * m * m * u * c[0] + 3 * m * u * u * c[2] + u * u * u * c[4],
-        m * m * m * 70 + 3 * m * m * u * c[1] + 3 * m * u * u * c[3] + u * u * u * 70,
-      ])
-    }
-  }
-  let total = 0
-  let atStart = -1
-  for (let i = 1; i < pts.length; i++) {
-    total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])
-    if (atStart < 0 && pts[i][0] >= FLIGHT_INSET) atStart = total
-  }
-  return { d, start: atStart / total, end: { x: x1, y: 70 } }
-}
-
-/**
- * One-time flight on arriving at step 2: the envelope travels the squiggle from the left edge
- * to the right and leaves a dotted trail behind it, then stays where it lands. The trail is
- * a dotted path revealed by a solid mask drawn along the same curve, on the same easing as
- * the envelope's motion, so the dots appear exactly where it has been. Reduced motion gets
- * the envelope already at rest and no trail.
- */
-function EnvelopeFlight() {
-  const svg = useRef<SVGSVGElement>(null)
-  const motion = useRef<SVGAnimateMotionElement>(null)
-  const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  // The flight is drawn at 1 unit = 1px, so its width is whatever the box measures.
-  const [width, setWidth] = useState(0)
-  useLayoutEffect(() => {
-    const el = svg.current
-    if (!el) return
-    const measure = () => setWidth(Math.round(el.clientWidth))
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-
-  // begin="indefinite" + an explicit start: an inline SVG's own timeline can begin before
-  // React has put it on screen, which would play the flight unseen. Started once, when the
-  // first measurement lands, not again on every resize.
-  const ready = width > 0
-  useEffect(() => {
-    if (ready) motion.current?.beginElement()
-  }, [ready])
-
-  const { d, start, end } = flightPath(width || 480)
-
+function EnvelopeOpen() {
+  const pink = { stroke: '#E5238C', strokeWidth: 3.4, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+  const lav = { fill: 'none', stroke: '#C9A7F5', strokeWidth: 3, strokeLinecap: 'round' } as const
+  const back = 'M12 60 C60 58 120 61 168 59 C170 86 169 114 167 140 C120 142 60 141 13 141 C11 114 13 86 12 60 Z'
+  const pocket = 'M12 60 C40 76 66 92 90 106 C114 92 140 76 168 59 C170 86 169 114 167 140 C120 142 60 141 13 141 C11 114 13 86 12 60 Z'
+  const flap = 'M12 60 C40 76 66 92 90 106 C114 92 140 76 168 59 C120 61 60 58 12 60 Z'
   return (
-    <svg ref={svg} className="envelope" viewBox={`0 0 ${width || 480} 140`} aria-hidden="true">
-      {!ready ? null : reduce ? (
-        <g transform={`translate(${end.x} ${end.y})`}>
-          <EnvelopeArt />
+    <svg className="envelope" viewBox="0 0 180 150" aria-hidden="true">
+      <defs>
+        <clipPath id="letter-clip">
+          <rect x="0" y="0" width="180" height="138" />
+        </clipPath>
+      </defs>
+      <g className="env-in">
+        <path d={back} fill="#fff" />
+        <path d={back} fill="#E5238C" fillOpacity="0.1" />
+        <path d={back} fill="none" {...pink} />
+        <g className="env-flap-open">
+          <path d={flap} fill="#fff" />
+          <path d={flap} fill="#E5238C" fillOpacity="0.14" />
+          <path d={flap} fill="none" {...pink} />
         </g>
-      ) : (
-        <>
-          <mask id="envelope-trail-mask" maskUnits="userSpaceOnUse" x="0" y="0" width={width} height="140">
+        <g clipPath="url(#letter-clip)">
+          <g className="env-letter">
+            <rect x="46" y="10" width="88" height="110" rx="6" fill="#fff" {...pink} strokeWidth={3} />
+            <path d="M60 32 H116 M60 47 H120 M60 62 H100" {...lav} />
             <path
-              className="envelope-reveal"
-              style={{ '--start': 1 - start } as CSSProperties}
-              d={d}
-              pathLength="1"
-              fill="none"
-              stroke="#fff"
-              strokeWidth="16"
+              transform="translate(0 -14)"
+              d="M90 104 C84 99 82 94 85 91.5 C87.5 89.5 90 91 90 93 C90 91 92.5 89.5 95 91.5 C98 94 96 99 90 104 Z"
+              fill="#FFC8E4"
+              {...pink}
+              strokeWidth={2.4}
             />
-          </mask>
-          <path
-            d={d}
-            mask="url(#envelope-trail-mask)"
-            fill="none"
-            stroke="#E5238C"
-            strokeOpacity="0.55"
-            strokeWidth="3.4"
-            strokeLinecap="round"
-            strokeDasharray="0.1 11"
-          />
-          {/* No translate of its own: animateMotion adds the path point to it, and the path
-              is already in the svg's coordinates. Steady pace: it leaves at its cruising
-              speed and only eases off as it lands, instead of building up to a rush. */}
-          <g>
-            <animateMotion
-              ref={motion}
-              begin="indefinite"
-              dur="2.4s"
-              fill="freeze"
-              path={d}
-              calcMode="spline"
-              keyTimes="0;1"
-              keyPoints={`${start};1`}
-              keySplines="0.2 0.5 0.55 1"
-            />
-            <EnvelopeArt />
           </g>
-        </>
-      )}
+        </g>
+        <path d={pocket} fill="#fff" />
+        <path d={pocket} fill="#E5238C" fillOpacity="0.1" />
+        <path d={pocket} fill="none" {...pink} />
+        <g className="env-flap-closed">
+          <path d={flap} fill="#fff" />
+          <path d={flap} fill="#E5238C" fillOpacity="0.14" />
+          <path d={flap} fill="none" {...pink} />
+        </g>
+      </g>
     </svg>
   )
 }
 
-/** The route the plane flies in the sending screen: a climb, one loop, and a glide to rest. */
-const PLANE_PATH =
-  'M30 150 C80 150 120 130 150 100 C185 66 240 60 250 92 C258 122 214 124 212 96 C210 60 280 30 330 40 C350 44 372 44 388 34'
-
 /**
- * The send moment: a hand-drawn paper plane takes off, loops once and glides to rest on the
- * right, drawing a dotted trail behind it, and the screen holds on "Sending…" if the network
- * is slower than the flight. It stays in view the whole time: nothing is cut off at an edge. Same pink-and-lavender line work and the same mask-revealed
- * trail as the envelope on the step before. Reduced motion gets the plane sitting at the
- * start of its route.
+ * Once the card has gone, the plane flies the rest of the way off before the thank-you
+ * screen. It starts from wherever the loop has it (read from the computed style), so it
+ * never jumps back to rest first; if it was mid-fade, it just carries on out of sight.
+ * Speeds up as it goes, like something thrown. Skipped under reduced motion.
  */
-function Sending({ className = '' }: { className?: string }) {
-  const motion = useRef<SVGAnimateMotionElement>(null)
-  const statusRef = useRef<HTMLDivElement>(null)
-  // The Submit button that was focused has just left the page; take focus here so Tab
-  // doesn't start over from the top of the document.
-  useEffect(() => {
-    statusRef.current?.focus({ preventScroll: true })
-  }, [])
-  const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  // Not in the same breath as the first render: an SVG's animation clock only starts once it
-  // has been on screen for a moment, and a beginElement() before that is ignored.
-  useEffect(() => {
-    const id = window.setTimeout(() => motion.current?.beginElement(), 80)
-    return () => clearTimeout(id)
-  }, [])
-  const pink = { fill: 'none', stroke: '#E5238C', strokeWidth: 3.4, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
-  const plane = (
-    <g>
-      <path d="M30 1 C10 -6 -10 -13 -24 -18 C-21 -10 -18 -4 -15 1 C-18 5 -21 11 -24 18 C-10 13 10 7 30 1 Z" fill="#fff" />
-      <path d="M30 1 C10 -6 -10 -13 -24 -18 C-21 -10 -18 -4 -15 1 C-18 5 -21 11 -24 18 C-10 13 10 7 30 1 Z" fill="#E5238C" fillOpacity="0.1" />
-      <path d="M30 1 C10 -6 -10 -13 -24 -18 C-21 -10 -18 -4 -15 1 C-18 5 -21 11 -24 18 C-10 13 10 7 30 1 Z" {...pink} />
-      <path d="M30 1 C14 1 0 1 -15 1" {...pink} strokeWidth={2.4} />
-      <path d="M10 -3 C2 -6 -6 -9 -13 -13" {...pink} stroke="#C9A7F5" strokeWidth={2.4} />
-    </g>
+async function flyOff(button: HTMLButtonElement | null) {
+  const plane = button?.querySelector<SVGSVGElement>('.send-plane')
+  if (!plane || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const now = getComputedStyle(plane)
+  const flight = plane.animate(
+    [
+      { transform: now.transform, opacity: now.opacity },
+      { transform: 'translate(30px, -18px) rotate(-18deg)', opacity: 0 },
+    ],
+    { duration: 300, easing: 'cubic-bezier(0.4, 0, 0.7, 0.2)', fill: 'forwards' },
   )
+  await flight.finished.catch(() => {})
+}
+
+/** The pencil swoosh the plane leaves behind as it takes off: a short line with a little
+ *  curl in it, ending at the plane's tail. It draws in from the left (stroke-dashoffset on a
+ *  path of length 1) in step with the plane's loop, then fades. */
+function PlaneTrail() {
   return (
-    <div className={`suggest-form${className}`}>
-      <div className="thanks sending" role="status" tabIndex={-1} ref={statusRef}>
-        <svg className="plane-stage" viewBox="0 0 420 200" aria-hidden="true">
-          {reduce ? (
-            <g transform="translate(60 148) rotate(-18)">{plane}</g>
-          ) : (
-            <>
-              <mask id="plane-trail-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="420" height="200">
-                <path className="plane-reveal" d={PLANE_PATH} pathLength="1" fill="none" stroke="#fff" strokeWidth="16" />
-              </mask>
-              <path
-                d={PLANE_PATH}
-                mask="url(#plane-trail-mask)"
-                fill="none"
-                stroke="#E5238C"
-                strokeOpacity="0.55"
-                strokeWidth="3.4"
-                strokeLinecap="round"
-                strokeDasharray="0.1 11"
-              />
-              <g>
-                <animateMotion
-                  ref={motion}
-                  begin="indefinite"
-                  dur="1.5s"
-                  fill="freeze"
-                  path={PLANE_PATH}
-                  rotate="auto"
-                  calcMode="spline"
-                  keyTimes="0;1"
-                  keyPoints="0;1"
-                  keySplines="0.4 0 0.6 1"
-                />
-                {plane}
-              </g>
-            </>
-          )}
-        </svg>
-        <h2 className="thanks-title">Sending…</h2>
-      </div>
-    </div>
+    <svg className="send-trail" width="20" height="14" viewBox="0 0 20 14" aria-hidden="true">
+      <path
+        d="M1.5 11 C4.5 12.2 7.8 11.6 10.6 9.6 C11.9 8.7 12.9 9.1 12.4 10.1 C11.9 11 10.6 10.5 11.3 9.2 C13.2 6.9 16 5.6 19 5.2"
+        pathLength="1"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+/** A folded paper plane in the same pencil line as the Back and Next arrows: a light,
+ *  slightly uneven stroke with round ends, and a fold line down the middle. */
+function PlaneIcon() {
+  return (
+    <svg className="send-plane" width="22" height="18" viewBox="0 0 26 21" aria-hidden="true">
+      <path
+        d="M2.8 3 C9.6 5.4 16.6 7.7 23.4 9.5 C17.8 11.3 12.6 13.8 7.6 17.2 C8 14.6 8.5 12.6 9.3 10.8 C7.3 8.1 5.1 5.6 2.8 3 Z M9.3 10.8 C13.9 10.3 18.7 9.9 23.4 9.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   )
 }
 
@@ -641,9 +543,7 @@ function Confetti() {
       duration: 2.2 + ((h % 29) / 29) * 1.4,
       drift: ((g % 41) / 41) * 140 - 70,
       spin: 360 + ((h % 13) / 13) * 720,
-      // How high above the floor it comes to rest: a few px, so it all lies on the floor.
-      rest: 1 + ((h % 19) / 19) * 5,
-      // Where in its tumble it lands, so the pile isn't all lying at one angle.
+      // Extra turn, so the pieces aren't all at one angle as they fall away.
       tilt: ((h % 11) / 11) * 180,
       colour: CONFETTI_COLOURS[i % CONFETTI_COLOURS.length],
       round: i % 3 === 0,
@@ -662,7 +562,6 @@ function Confetti() {
               '--dur': `${p.duration}s`,
               '--drift': `${p.drift}px`,
               '--spin': `${p.spin + p.tilt}deg`,
-              '--rest': `${p.rest}px`,
             } as CSSProperties
           }
         >

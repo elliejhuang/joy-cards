@@ -216,11 +216,8 @@ export default function App() {
           , and published in volumes as <em>The Little Book of Joy</em>.
           <span className="desk-only">
             {' '}
-            Everything here is free to use, adapt, and share; printed copies of the books are available from our{' '}
-            <a href={BUY_URL} target="_blank" rel="noreferrer">
-              local independent bookstore
-            </a>{' '}
-            in Hanover, NH.
+            Everything here is free to use, adapt, and share; printed copies of the books are available from our local
+            independent bookstore in Hanover, NH.
           </span>
         </p>
 

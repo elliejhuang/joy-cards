@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type Ref } from 'react'
 import type { Card } from '../types'
 import { Illustration } from './Illustration'
 import { Modal, type ModalHandle } from './Modal'
@@ -19,34 +19,123 @@ function usePhone() {
   return phone
 }
 
-/**
- * A card section. On a desktop it is a plain heading and text. On a phone the heading is a
- * tap target that folds the text away. All three sections fold, so they look alike;
- * Instructions starts open (it's the card), the extras start closed, one tap off.
- * Keyed by card in the caller, so each card opens in that state.
- */
-function Fold({ title, defaultOpen = false, children }: { title: string; defaultOpen?: boolean; children: ReactNode }) {
-  const phone = usePhone()
-  const [open, setOpen] = useState(defaultOpen)
-  if (!phone)
-    return (
-      <section>
-        <h3 className="subhead">{title}</h3>
-        {children}
-      </section>
-    )
+/** A card section on desktop: its heading and text. (On a phone the text is in tabs.) */
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="fold" data-open={open}>
-      <h3 className="subhead">
-        <button type="button" className="fold-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {title}
-          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-            <path d="M3 5 L7 9 L11 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
-      </h3>
-      {open && children}
+    <section>
+      <h3 className="subhead">{title}</h3>
+      {children}
     </section>
+  )
+}
+
+const SECTIONS = [
+  { id: 'instructions', label: 'Instructions' },
+  { id: 'extras', label: 'Benefits & tips' },
+] as const
+type SectionId = (typeof SECTIONS)[number]['id']
+
+/**
+ * On a phone the card's text is two tabs under the title instead of folds: Instructions, and
+ * Benefits & tips together (the same split as desktop's two columns). The bar stays put while
+ * the text under it scrolls, and only one tab shows at a time. Instructions is open first
+ * (it's the card). An underline in the deck's colour slides to the chosen tab.
+ * Left and right arrows move between tabs here rather than stepping to the next card.
+ */
+function SectionTabs({ card, peek = false }: { card: Card; peek?: boolean }) {
+  const [tab, setTab] = useState<SectionId>('instructions')
+  const tabs = useRef<(HTMLButtonElement | null)[]>([])
+  const index = SECTIONS.findIndex((s) => s.id === tab)
+  const paras = (text: string[]) => text.map((p, i) => <p key={i}>{linkify(p)}</p>)
+  const contentOf = (id: SectionId) =>
+    id === 'instructions' ? (
+      paras(card.instructions)
+    ) : (
+      <>
+        <section className="tab-section">
+          <h3 className="subhead">Benefits</h3>
+          {paras(card.benefits)}
+        </section>
+        <section className="tab-section">
+          <h3 className="subhead">Pro tips</h3>
+          {paras(card.tips)}
+        </section>
+      </>
+    )
+
+  // The sheet keeps one height whichever tab is open: the height it needs for the card's
+  // longest section. On the first layout all three sections are drawn on top of each other
+  // (the hidden two invisible), the sheet is measured at that size and held there, and from
+  // then on only the chosen section is drawn. A short section leaves space under it rather
+  // than the sheet's top edge jumping down. The cards parked either side don't measure.
+  // The tabs sit at the left at their own widths, so the line under the chosen one takes its
+  // place and width from the tab itself.
+  const [line, setLine] = useState({ '--line-x': '0px', '--line-w': '0px' })
+  useLayoutEffect(() => {
+    const el = tabs.current[index]
+    if (el) setLine({ '--line-x': `${el.offsetLeft}px`, '--line-w': `${el.offsetWidth}px` })
+  }, [index])
+
+  const [measured, setMeasured] = useState(peek)
+  const panelsRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (peek) return
+    const dialog = panelsRef.current?.closest<HTMLElement>('.dialog')
+    if (!dialog) return
+    dialog.style.minHeight = ''
+    dialog.style.minHeight = `${dialog.offsetHeight}px`
+    setMeasured(true)
+    return () => {
+      dialog.style.minHeight = ''
+    }
+  }, [peek])
+  const onKey = (e: ReactKeyboardEvent) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+    e.stopPropagation() // the card viewer steps cards on these keys from the window
+    const next = (index + (e.key === 'ArrowRight' ? 1 : -1) + SECTIONS.length) % SECTIONS.length
+    setTab(SECTIONS[next].id)
+    tabs.current[next]?.focus()
+  }
+  return (
+    <>
+      <div className="section-tabs" role="tablist" aria-label="Card sections" onKeyDown={onKey} style={line as CSSProperties}>
+        {SECTIONS.map((s, i) => (
+          <button
+            key={s.id}
+            ref={(el) => {
+              tabs.current[i] = el
+            }}
+            type="button"
+            role="tab"
+            id={`tab-${card.id}-${s.id}`}
+            aria-selected={s.id === tab}
+            aria-controls={`panel-${card.id}`}
+            tabIndex={s.id === tab ? 0 : -1}
+            className="section-tab"
+            onClick={() => setTab(s.id)}
+          >
+            {s.label}
+          </button>
+        ))}
+        <span className="section-tabs-line" aria-hidden="true" />
+      </div>
+      <ScrollArea className="detail-cols" resetKey={`${card.id}-${tab}`}>
+        <div className="detail-col detail-col-main tab-panels" ref={panelsRef}>
+          {SECTIONS.filter((s) => !measured || s.id === tab).map((s) => (
+            <div
+              key={s.id}
+              className="tab-panel"
+              data-hidden={s.id !== tab || undefined}
+              role="tabpanel"
+              id={s.id === tab ? `panel-${card.id}` : undefined}
+              aria-labelledby={`tab-${card.id}-${s.id}`}
+            >
+              {contentOf(s.id)}
+            </div>
+          ))}
+        </div>
+      </ScrollArea>
+    </>
   )
 }
 
@@ -56,6 +145,7 @@ function Fold({ title, defaultOpen = false, children }: { title: string; default
  * slide them into view.
  */
 function CardFace({ card, peek = false, innerRef }: { card: Card; peek?: boolean; innerRef?: Ref<HTMLDivElement> }) {
+  const phone = usePhone()
   return (
     <div
       className="detail-inner"
@@ -76,27 +166,31 @@ function CardFace({ card, peek = false, innerRef }: { card: Card; peek?: boolean
           <p className="detail-by">{card.author}</p>
         </header>
 
+        {phone ? (
+          <SectionTabs key={card.id} card={card} peek={peek} />
+        ) : (
         <ScrollArea className="detail-cols" resetKey={card.id}>
           <div className="detail-col detail-col-main">
-            <Fold key={`i${card.id}`} title="Instructions" defaultOpen>
+            <Section title="Instructions">
               {card.instructions.map((p, i) => (
                 <p key={i}>{linkify(p)}</p>
               ))}
-            </Fold>
+            </Section>
           </div>
           <div className="detail-col detail-col-side">
-            <Fold key={`b${card.id}`} title="Benefits">
+            <Section title="Benefits">
               {card.benefits.map((p, i) => (
                 <p key={i}>{linkify(p)}</p>
               ))}
-            </Fold>
-            <Fold key={`t${card.id}`} title="Pro tips">
+            </Section>
+            <Section title="Pro tips">
               {card.tips.map((p, i) => (
                 <p key={i}>{linkify(p)}</p>
               ))}
-            </Fold>
+            </Section>
           </div>
         </ScrollArea>
+        )}
       </div>
     </div>
   )
@@ -180,11 +274,22 @@ export function CardDetail({ card, prev, next, onClose, onStep, origin }: Props)
     let id: number | null = null
     let x0 = 0
     let y0 = 0
-    let t0 = 0
     let dx = 0
     let dy = 0
     let s0 = 0
     let fromHandle = false
+    // Recent pointer positions, for the speed at release: a slow drag that ends in a quick
+    // flick should count as a flick, which an average over the whole drag would miss.
+    let trail: { t: number; x: number; y: number }[] = []
+    const FLICK = 0.11 // px per ms
+    const releaseSpeed = (now: number) => {
+      const recent = trail.filter((p) => now - p.t <= 80)
+      if (recent.length < 2) return { vx: 0, vy: 0 }
+      const a = recent[0]
+      const b = recent[recent.length - 1]
+      const dt = Math.max(b.t - a.t, 1)
+      return { vx: (b.x - a.x) / dt, vy: (b.y - a.y) / dt }
+    }
     let mode: 'idle' | 'maybe' | 'swipe' | 'scroll' | 'drag' = 'idle'
     let busy = false
 
@@ -193,10 +298,10 @@ export function CardDetail({ card, prev, next, onClose, onStep, origin }: Props)
       id = e.pointerId
       x0 = e.clientX
       y0 = e.clientY
-      t0 = e.timeStamp
       dx = 0
       dy = 0
       s0 = inner.scrollTop
+      trail = [{ t: e.timeStamp, x: e.clientX, y: e.clientY }]
       fromHandle = phone.matches && !!(e.target as Element | null)?.closest?.('.detail-art')
       mode = 'maybe'
     }
@@ -204,6 +309,8 @@ export function CardDetail({ card, prev, next, onClose, onStep, origin }: Props)
       if (e.pointerId !== id) return
       const mx = e.clientX - x0
       const my = e.clientY - y0
+      trail.push({ t: e.timeStamp, x: e.clientX, y: e.clientY })
+      if (trail.length > 12) trail.shift()
       if (mode === 'maybe') {
         if (Math.abs(mx) < 10 && Math.abs(my) < 10) return
         mode = Math.abs(mx) > Math.abs(my) * 1.2 ? 'swipe' : fromHandle ? 'drag' : 'scroll'
@@ -265,7 +372,7 @@ export function CardDetail({ card, prev, next, onClose, onStep, origin }: Props)
       mode = 'idle'
       if (was === 'drag') {
         if (!dy) return
-        const fast = dy / Math.max(e.timeStamp - t0, 1) > 0.5 && dy > 40
+        const fast = releaseSpeed(e.timeStamp).vy > FLICK && dy > 40
         const from = { transform: dialog.style.transform }
         dialog.style.transform = ''
         if (e.type === 'pointerup' && (dy > 110 || fast)) {
@@ -273,7 +380,9 @@ export function CardDetail({ card, prev, next, onClose, onStep, origin }: Props)
           busy = true
           const away = dialog.animate([from, { transform: `translateY(${window.innerHeight}px)` }], {
             duration: 220,
-            easing: 'cubic-bezier(0.4, 0, 1, 1)',
+            // Leaves at full speed and slows, so it carries on from the finger's flick
+            // instead of pausing to pick up speed.
+            easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
             fill: 'forwards',
           })
           await Promise.race([away.finished.catch(() => {}), new Promise((r) => setTimeout(r, 300))])
@@ -285,8 +394,9 @@ export function CardDetail({ card, prev, next, onClose, onStep, origin }: Props)
       }
       if (was !== 'swipe') return
       const w = strip.offsetWidth
-      const speed = Math.abs(dx) / Math.max(e.timeStamp - t0, 1) // px per ms
-      const commit = e.type === 'pointerup' && (Math.abs(dx) > w * 0.25 || (speed > 0.5 && Math.abs(dx) > 30))
+      const { vx } = releaseSpeed(e.timeStamp)
+      const flick = Math.sign(vx) === Math.sign(dx) && Math.abs(vx) > FLICK && Math.abs(dx) > 30
+      const commit = e.type === 'pointerup' && (Math.abs(dx) > w * 0.25 || flick)
       if (commit) slide(dx < 0 ? 1 : -1, dx)
       else springBack(dx)
     }

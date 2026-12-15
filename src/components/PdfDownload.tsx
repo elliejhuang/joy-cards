@@ -62,7 +62,7 @@ export function PdfDownload({ className, label, up }: Props) {
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        // The list is about to leave the page; if focus was inside it, hand focus back to the
+        // The list is about to hide; if focus was inside it, hand focus back to the
         // button that opened it so keyboard users don't land on <body>.
         if (root.current?.contains(document.activeElement)) btn.current?.focus()
         setOpen(false)
@@ -113,25 +113,23 @@ export function PdfDownload({ className, label, up }: Props) {
       >
         {label}
       </button>
-      {open && (
-        <span className="pdf-pop-wrap">
-          <span className="pdf-pop">
-            {PDFS.map((p) =>
-              p.url ? (
-                <a key={p.vol} className="pdf-item" href={p.url} download data-vol={p.vol} onClick={() => setOpen(false)}>
-                  {p.label}
-                  <DownloadIcon />
-                </a>
-              ) : (
-                <span key={p.vol} className="pdf-item" aria-disabled="true" data-vol={p.vol}>
-                  {p.label}
-                  <DownloadIcon />
-                </span>
-              ),
-            )}
-          </span>
+      <span className="pdf-pop-wrap" data-open={open}>
+        <span className="pdf-pop">
+          {PDFS.map((p) =>
+            p.url ? (
+              <a key={p.vol} className="pdf-item" href={p.url} download data-vol={p.vol} onClick={() => setOpen(false)}>
+                {p.label}
+                <DownloadIcon />
+              </a>
+            ) : (
+              <span key={p.vol} className="pdf-item" aria-disabled="true" data-vol={p.vol}>
+                {p.label}
+                <DownloadIcon />
+              </span>
+            ),
+          )}
         </span>
-      )}
+      </span>
     </span>
   )
 }
