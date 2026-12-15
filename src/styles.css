@@ -1206,6 +1206,12 @@ p {
   }
 }
 
+@keyframes sheet-down {
+  to {
+    transform: translateY(calc(100% + 16px));
+  }
+}
+
 @keyframes pop-out {
   to {
     opacity: 0;
@@ -2607,6 +2613,10 @@ p {
     /* Size containment needs a set height; this one is auto, so it would collapse. */
     container-type: normal;
     animation: sheet-up 420ms var(--ease-out);
+  }
+  /* The sheet leaves the way it came, down off the bottom edge, quicker than it rose. */
+  .modal-layer.is-closing .detail {
+    animation: sheet-down 240ms var(--ease-out) forwards;
   }
   .detail-inner {
     max-height: calc(100svh - var(--sheet-top));

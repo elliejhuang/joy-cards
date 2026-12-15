@@ -1,11 +1,15 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
+
+/** What a caller can do to an open modal: `close()` plays the exit, then calls onClose. */
+export type ModalHandle = { close: () => void }
 
 type Props = {
+  /** Called once the exit has finished, to take the modal off the page. */
   onClose: () => void
   label: string
   className?: string
-  /** True while the caller plays an exit before unmounting; fades the scrim and box out. */
-  closing?: boolean
+  /** For the caller's own close buttons and gestures, so they play the exit too. */
+  ref?: Ref<ModalHandle>
   children: ReactNode
 }
 
@@ -26,10 +30,49 @@ if (typeof document !== 'undefined') {
 const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'
 
 /** Scrim + centered dialog. Esc and scrim click close; body scroll is locked while open;
- *  Tab stays inside the dialog and the page behind it is inert. */
-export function Modal({ onClose, label, className = '', closing = false, children }: Props) {
+ *  Tab stays inside the dialog and the page behind it is inert.
+ *
+ *  Every way out plays a short exit first (the .is-closing animations in styles.css), and the
+ *  modal leaves the page when the dialog's own exit animation ends. The durations live in the
+ *  CSS only: a phone sheet slides down, reduced motion fades, a desktop box fades and shrinks. */
+export function Modal({ onClose, label, className = '', ref, children }: Props) {
   const layerRef = useRef<HTMLDivElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
+  const [closing, setClosing] = useState(false)
+  const closingRef = useRef(false)
+  const doneRef = useRef(onClose)
+  doneRef.current = onClose
+
+  const close = useCallback(() => {
+    if (closingRef.current) return
+    closingRef.current = true
+    setClosing(true)
+  }, [])
+  useImperativeHandle(ref, () => ({ close }), [close])
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current
+    if (!closing || !dialog) return
+    // The flip-open sets animation: none inline to replace the pop-in, and inline beats the
+    // stylesheet. Clear it now, while .is-closing is on, so the exit plays (not the pop-in).
+    dialog.style.removeProperty('animation')
+    let left = false
+    const leave = () => {
+      if (left) return
+      left = true
+      doneRef.current()
+    }
+    if (!dialog.getAnimations().length) return leave() // nothing to wait for
+    const onEnd = (e: AnimationEvent) => {
+      if (e.target === dialog) leave()
+    }
+    dialog.addEventListener('animationend', onEnd)
+    const fallback = window.setTimeout(leave, 500) // a hidden tab may never fire animationend
+    return () => {
+      dialog.removeEventListener('animationend', onEnd)
+      window.clearTimeout(fallback)
+    }
+  }, [closing])
 
   useEffect(() => {
     const prevOverflow = document.body.style.overflow
@@ -53,7 +96,7 @@ export function Modal({ onClose, label, className = '', closing = false, childre
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose()
+        close()
         return
       }
       if (e.key !== 'Tab') return
@@ -89,11 +132,11 @@ export function Modal({ onClose, label, className = '', closing = false, childre
       inerted.forEach((el) => (el.inert = false))
       prevFocus?.focus()
     }
-  }, [onClose])
+  }, [close])
 
   return (
     <div className={`modal-layer${closing ? ' is-closing' : ''}`} ref={layerRef}>
-      <div className="scrim" onClick={onClose} />
+      <div className="scrim" onClick={close} />
       <div
         ref={dialogRef}
         className={`dialog ${className}`}

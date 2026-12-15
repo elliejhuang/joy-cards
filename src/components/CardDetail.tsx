@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import type { Card } from '../types'
 import { Illustration } from './Illustration'
-import { Modal } from './Modal'
+import { Modal, type ModalHandle } from './Modal'
 import { ScrollArea } from './ScrollArea'
 import { flipOpen } from '../flipOpen'
 import { linkify } from '../linkify'
@@ -159,8 +159,9 @@ export function CardDetail({ card, prev, next, onClose, onStep, origin }: Props)
   // card away, or up to scroll the text (touch-action: none there, so it's all ours).
   const stepRef = useRef(onStep)
   stepRef.current = onStep
-  const closeRef = useRef(onClose)
-  closeRef.current = onClose
+  // Every way out plays the modal's exit: the X, Escape, the scrim, and the phone drag.
+  const modal = useRef<ModalHandle>(null)
+  const close = () => modal.current?.close()
   const stripRef = useRef<HTMLDivElement>(null)
   // Set while a slide has carried the strip all the way across and is waiting for the new
   // card to render; the layout effect below then puts the strip back at rest.
@@ -268,7 +269,7 @@ export function CardDetail({ card, prev, next, onClose, onStep, origin }: Props)
         const from = { transform: dialog.style.transform }
         dialog.style.transform = ''
         if (e.type === 'pointerup' && (dy > 110 || fast)) {
-          if (reduce.matches) return closeRef.current()
+          if (reduce.matches) return modal.current?.close()
           busy = true
           const away = dialog.animate([from, { transform: `translateY(${window.innerHeight}px)` }], {
             duration: 220,
@@ -276,7 +277,7 @@ export function CardDetail({ card, prev, next, onClose, onStep, origin }: Props)
             fill: 'forwards',
           })
           await Promise.race([away.finished.catch(() => {}), new Promise((r) => setTimeout(r, 300))])
-          closeRef.current()
+          modal.current?.close() // the sheet is already gone; this lets the scrim fade after it
           return
         }
         if (!reduce.matches) dialog.animate([from, { transform: 'none' }], { duration: 320, easing: EASE })
@@ -309,12 +310,12 @@ export function CardDetail({ card, prev, next, onClose, onStep, origin }: Props)
   }, [])
 
   return (
-    <Modal onClose={onClose} label={card.title} className="detail">
+    <Modal ref={modal} onClose={onClose} label={card.title} className="detail">
       {/* Stepping with the arrow keys or a swipe swaps the card; announce which one. */}
       <span className="sr-only" role="status" aria-live="polite">
         {card.title}
       </span>
-      <button className="icon-btn detail-close" onClick={onClose} aria-label="Close">
+      <button className="icon-btn detail-close" onClick={close} aria-label="Close">
         <svg width="18" height="18" viewBox="0 0 20 20">
           <path d="M4 4 L16 16 M16 4 L4 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
         </svg>

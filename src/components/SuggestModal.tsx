@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
-import { Modal } from './Modal'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
+import { Modal, type ModalHandle } from './Modal'
 
 export type Suggestion = {
   title: string
@@ -77,31 +77,23 @@ async function sendSuggestion(s: Suggestion): Promise<boolean> {
   }
 }
 
-/** How long the exit plays before the modal leaves the page, in ms: quicker than the 240ms entrance. */
-const EXIT_MS = 150
-
 export function SuggestModal({ onClose: leave }: { onClose: () => void }) {
-  // Closing plays a short exit (the scrim and box fade out) before the modal actually leaves.
-  // Every way out — Escape, the scrim, the X, Done — goes through this one function.
-  const [closing, setClosing] = useState(false)
-  const closingRef = useRef(false)
-  const onClose = useCallback(() => {
-    if (closingRef.current) return
-    closingRef.current = true
-    setClosing(true)
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    window.setTimeout(leave, still ? 0 : EXIT_MS)
-  }, [leave])
-  // Steps after the first fade in. The first one doesn't: the box is already popping in around it.
-  const entered = useRef(false)
-  useEffect(() => {
-    entered.current = true
-  }, [])
-  const stepIn = entered.current ? ' step-in' : ''
+  // The X and Done buttons close through the modal, so they play the same exit as Escape.
+  const modal = useRef<ModalHandle>(null)
+  const onClose = () => modal.current?.close()
   // 1: write the card · 2: leave an email · 3: confirmation that it actually went through
   const [step, setStep] = useState<1 | 2 | 3>(1)
   const [sending, setSending] = useState(false)
   const [failed, setFailed] = useState(false)
+  // Every view after the first fades in, Back to step 1 included. The first one doesn't: the box
+  // is already popping in around it. Decided from state, not on every render, so typing on
+  // step 1 doesn't restart the fade. (Setting state while rendering is React's own pattern for
+  // reacting to a change; it re-renders before anything reaches the screen.)
+  const view = sending ? 'sending' : `${step}-${failed}`
+  const [firstView] = useState(view)
+  const [moved, setMoved] = useState(false)
+  if (!moved && view !== firstView) setMoved(true)
+  const stepIn = moved ? ' step-in' : ''
   const [form, setForm] = useState<Suggestion>(EMPTY)
   const set = (k: keyof Suggestion) => (e: { target: { value: string } }) =>
     setForm((f) => ({ ...f, [k]: e.target.value }))
@@ -168,7 +160,7 @@ export function SuggestModal({ onClose: leave }: { onClose: () => void }) {
   // own content, which made the last screen of the flow a different object from the
   // four before it.
   return (
-    <Modal onClose={onClose} label="Suggest a Joy Card" className="suggest" closing={closing}>
+    <Modal ref={modal} onClose={leave} label="Suggest a Joy Card" className="suggest">
       {step === 1 ? (
         <form key="write" className={`suggest-form${stepIn}`} onSubmit={next}>
           <div className="suggest-head">

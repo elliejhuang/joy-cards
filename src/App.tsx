@@ -28,7 +28,6 @@ for (let i = 0; i < Math.max(...[...byVol.values()].map((l) => l.length)); i++)
     const c = byVol.get(v)![i]
     if (c) cards.push(c)
   }
-const latestVol = Math.max(...volumes)
 
 function matches(c: Card, q: string) {
   if (!q) return true

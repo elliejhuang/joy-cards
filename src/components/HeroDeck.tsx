@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import type { Card } from '../types'
 import { Illustration } from './Illustration'
 
-const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)'
 /**
  * One curve, mirrored either side of the apex, for the whole shuffle. Chaining several
  * different easings made the card change speed abruptly at each handoff — the velocity
