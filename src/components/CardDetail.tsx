@@ -29,11 +29,11 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-const SECTIONS = [
+const ALL_SECTIONS = [
   { id: 'instructions', label: 'Instructions' },
   { id: 'extras', label: 'Benefits & tips' },
 ] as const
-type SectionId = (typeof SECTIONS)[number]['id']
+type SectionId = (typeof ALL_SECTIONS)[number]['id']
 
 /**
  * On a phone the card's text is two tabs under the title instead of folds: Instructions, and
@@ -43,7 +43,11 @@ type SectionId = (typeof SECTIONS)[number]['id']
  * Left and right arrows move between tabs here rather than stepping to the next card.
  */
 function SectionTabs({ card, peek = false }: { card: Card; peek?: boolean }) {
-  const [tab, setTab] = useState<SectionId>('instructions')
+  // A card with no benefits or tips has no second tab; with only one tab there is no bar.
+  const SECTIONS = ALL_SECTIONS.filter((s) =>
+    s.id === 'instructions' ? card.instructions.length > 0 : card.benefits.length > 0 || card.tips.length > 0,
+  )
+  const [tab, setTab] = useState<SectionId>(SECTIONS[0]?.id ?? 'instructions')
   const tabs = useRef<(HTMLButtonElement | null)[]>([])
   const index = SECTIONS.findIndex((s) => s.id === tab)
   const paras = (text: string[]) => text.map((p, i) => <p key={i}>{linkify(p)}</p>)
@@ -52,14 +56,18 @@ function SectionTabs({ card, peek = false }: { card: Card; peek?: boolean }) {
       paras(card.instructions)
     ) : (
       <>
-        <section className="tab-section">
-          <h3 className="subhead">Benefits</h3>
-          {paras(card.benefits)}
-        </section>
-        <section className="tab-section">
-          <h3 className="subhead">Pro tips</h3>
-          {paras(card.tips)}
-        </section>
+        {card.benefits.length > 0 && (
+          <section className="tab-section">
+            <h3 className="subhead">Benefits</h3>
+            {paras(card.benefits)}
+          </section>
+        )}
+        {card.tips.length > 0 && (
+          <section className="tab-section">
+            <h3 className="subhead">Pro tips</h3>
+            {paras(card.tips)}
+          </section>
+        )}
       </>
     )
 
@@ -98,7 +106,7 @@ function SectionTabs({ card, peek = false }: { card: Card; peek?: boolean }) {
   }
   return (
     <>
-      <div className="section-tabs" role="tablist" aria-label="Card sections" onKeyDown={onKey} style={line as CSSProperties}>
+      <div className="section-tabs" role="tablist" hidden={SECTIONS.length < 2} aria-label="Card sections" onKeyDown={onKey} style={line as CSSProperties}>
         {SECTIONS.map((s, i) => (
           <button
             key={s.id}
@@ -163,7 +171,7 @@ function CardFace({ card, peek = false, innerRef }: { card: Card; peek?: boolean
       <div className="detail-body">
         <header className="detail-head">
           <h2 className="detail-title">{card.title}</h2>
-          <p className="detail-by">{card.author}</p>
+          {card.author && <p className="detail-by">{card.author}</p>}
         </header>
 
         {phone ? (
@@ -171,24 +179,33 @@ function CardFace({ card, peek = false, innerRef }: { card: Card; peek?: boolean
         ) : (
         <ScrollArea className="detail-cols" resetKey={card.id}>
           <div className="detail-col detail-col-main">
-            <Section title="Instructions">
-              {card.instructions.map((p, i) => (
-                <p key={i}>{linkify(p)}</p>
-              ))}
-            </Section>
+            {card.instructions.length > 0 && (
+              <Section title="Instructions">
+                {card.instructions.map((p, i) => (
+                  <p key={i}>{linkify(p)}</p>
+                ))}
+              </Section>
+            )}
           </div>
-          <div className="detail-col detail-col-side">
-            <Section title="Benefits">
-              {card.benefits.map((p, i) => (
-                <p key={i}>{linkify(p)}</p>
-              ))}
-            </Section>
-            <Section title="Pro tips">
-              {card.tips.map((p, i) => (
-                <p key={i}>{linkify(p)}</p>
-              ))}
-            </Section>
-          </div>
+          {/* A card with no benefits or tips draws no empty headings, and no empty column. */}
+          {(card.benefits.length > 0 || card.tips.length > 0) && (
+            <div className="detail-col detail-col-side">
+              {card.benefits.length > 0 && (
+                <Section title="Benefits">
+                  {card.benefits.map((p, i) => (
+                    <p key={i}>{linkify(p)}</p>
+                  ))}
+                </Section>
+              )}
+              {card.tips.length > 0 && (
+                <Section title="Pro tips">
+                  {card.tips.map((p, i) => (
+                    <p key={i}>{linkify(p)}</p>
+                  ))}
+                </Section>
+              )}
+            </div>
+          )}
         </ScrollArea>
         )}
       </div>
