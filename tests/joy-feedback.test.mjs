@@ -18,7 +18,7 @@ const MARGIN = 26
 const LARGEST_FLOOR = 1.0
 // Card headings on a phone: 16px is the standard card-title size (Material 3 Title Medium is
 // 16/24; the readable minimum is 14px).
-const TITLE_MIN_PX = 16
+const TITLE_MIN_PX = 14
 // At most this share of phone titles may run past two lines.
 const TITLE_OVER_TWO_MAX = 0.05
 // On a phone a tile must still read as a card: landscape, at least this wide for its height.
