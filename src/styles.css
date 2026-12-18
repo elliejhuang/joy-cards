@@ -1362,7 +1362,9 @@ p {
 .detail-art {
   position: relative;
   /* Narrower share on smaller laptop windows, so the text gets the room it needs. */
-  flex: 0 0 clamp(300px, 34%, 560px);
+  /* 37% (was 34%): the widest drawings need 26px either side of them, which the panel's
+     own padding gives, and at 34% they touched or ran past the left edge. */
+  flex: 0 0 clamp(300px, 37%, 560px);
   background: var(--card);
   display: flex;
   flex-direction: column;
@@ -1381,9 +1383,9 @@ p {
   flex: 1;
   min-height: 240px;
   margin: 10px 0 2px;
-  /* A quarter bigger than the box it sits in. The drawings are 4:3 with air round them, so
-     the widest one (about 316px of a 370px box) still lands inside the panel at 395px. */
-  transform: scale(1.25);
+  /* No scale: every drawing sits on one common canvas (scripts/normalize-illustrations.mjs),
+     centred on its own ink, so the box's width is the drawing's width and the panel's
+     padding is the margin on either side. */
 }
 
 .detail-body {
@@ -2301,8 +2303,14 @@ p {
      illustration between the two reserved title lines and the byline. Letting it run
      a little taller than the card's own ratio here keeps the art legible; the shape
      still reads as the same card. */
+  /* The same 640:400 as the big cards, so the phone tile is the same card, just smaller. */
   .tile {
-    aspect-ratio: 640 / 520;
+    aspect-ratio: 640 / 400;
+    /* 28px on a ~400px desktop card scales to about 12px on a ~155px phone card. */
+    border-radius: 12px;
+  }
+  .tile-meta {
+    padding: 2px 6px 12px;
   }
 }
 
@@ -2824,25 +2832,52 @@ p {
   transform: scale(0.97);
 }
 
-/* ---------- Phone: a one-card app ----------
-   On a phone the site is just the deck: deal a card, read it, shuffle for another. The
-   archive grid, search, suggesting, the PDF and the books are desktop's. Hidden with CSS
-   rather than removed, so resizing a window never loses anything. */
+/* ---------- Phone: the deck, then the cards ----------
+   On a phone the site opens on the deck: deal a card, read it, shuffle for another. Below
+   it come the cards two across, with search, the byline and Buy the books. The PDF and
+   Suggest are desktop-only. Hidden with CSS rather than removed, so resizing a window
+   never loses anything. */
 @media (max-width: 560px) {
-  .hero-actions,
   .scroll-cue,
   .desk-only,
-  .cards,
-  .footer-ask,
-  .footer-links {
+  .footer-ask {
     display: none;
+  }
+  /* Buy the books stays on a phone; the PDF download stays desktop-only. */
+  .hero-actions .pdf-menu,
+  .hero-actions .btn-glass-solid,
+  .footer-links .pdf-menu,
+  .footer-links .btn-glass-solid,
+  .footer-divider {
+    display: none;
+  }
+  /* Phone footer: Buy the books as the same purple pill as the one at the top, then the
+     credits centred under it. Sits closer to the blurb above. */
+  .footer-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin-top: -8px;
+  }
+  .footer-links {
+    display: contents;
+  }
+  .footer-buy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    padding: 12px 22px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    color: #fff;
+    background: #6a26cf;
+    box-shadow: 0 1px 2px rgb(74 26 140 / 0.2);
   }
   .hero {
     padding-top: 64px;
-  }
-  /* Eugene is credited in the footer; the line above the deck was one thing too many. */
-  .hero-editor {
-    display: none;
   }
   /* A bigger deck: the card is the whole point here. */
   .stack-wrap {
@@ -2858,7 +2893,8 @@ p {
     padding-bottom: 24px;
   }
   .footer {
-    margin-top: 0;
+    /* Room between the last card and the footer, so the two read as separate sections. */
+    margin-top: 72px;
     padding: 72px 28px 40px;
     gap: 24px;
   }
@@ -2875,9 +2911,47 @@ p {
   .footer-nav {
     font-size: 13px;
     line-height: 18px;
+    /* 18 + 2 x 13 = 44px: a full-size tap target. */
+    padding-block: 13px;
   }
   .hero-sub {
-    font-size: 18px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+  /* The cards are back on a phone: search above, two across, a size up on the titles.
+     Suggest stays desktop-only, so its button in the search row is hidden. */
+  .cards {
+    width: calc(100% - 40px);
+    margin-top: 48px;
+  }
+  .cards-head .btn-pink {
+    display: none;
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  /* Card headings on a phone: 16px, the size Material 3 uses for a card's title (Title
+     Medium, 16/24), two lines at most. The author line goes on a phone; the art gets the room. */
+  .tile-title {
+    font-size: 16px;
+    line-height: 20px;
+    /* A long hyphenated word ("Cross-Disciplinary") breaks rather than push past the tile. */
+    overflow-wrap: anywhere;
+  }
+  .tile-by {
+    display: none;
+  }
+  .tile-art {
+    padding: 8px 14px 2px;
+  }
+  /* Drawings at three quarters of their size, so the title has the room. */
+  .tile-illo {
+    transform: scale(0.75);
+  }
+  /* Two across, the tiles alternate pink and purple both ways (see phoneOrder in App). */
+  .tile {
+    order: var(--po, 0);
   }
   /* The one control on the page: a comfortable thumb target. */
   .shuffle {
@@ -2950,7 +3024,7 @@ p {
     height: 5px;
     margin-left: -19px;
     border-radius: 999px;
-    background: rgb(0 0 0 / 0.16);
+    background: var(--pink-deep);
   }
   .detail-illo {
     min-height: 0;
@@ -2996,6 +3070,9 @@ p {
   /* Tabs in place of the folds: two labels under the title, the chosen one in ink
      with the deck-coloured line under it, the others muted. The bar sits outside the
      scrolling text, so it stays put. */
+  .section-tabs[hidden] {
+    display: none;
+  }
   .section-tabs {
     position: relative;
     display: flex;

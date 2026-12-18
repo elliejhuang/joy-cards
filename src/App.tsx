@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type MouseEvent } from 'react'
+import { useCallback, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import rawCards from './data/cards.json'
 import type { Card } from './types'
 import { Illustration } from './components/Illustration'
@@ -6,6 +6,8 @@ import { CardDetail } from './components/CardDetail'
 import { SuggestModal } from './components/SuggestModal'
 import { HeroDeck } from './components/HeroDeck'
 import { PdfDownload } from './components/PdfDownload'
+import { worstCase } from './dev/worstCase'
+import { DataToggle } from './dev/DataToggle'
 
 // Markbot (github.com/elliejhuang/markbot) — dev-only review overlay. It self-mounts on
 // load; the dynamic import sits behind DEV so Rollup emits no chunk for it in production,
@@ -19,8 +21,10 @@ const BUY_URL = 'https://stillnorthbooks.com/search/local_books?q=little%20book%
 // One library: interleave the volumes (1, 2, 1, 2…) so the grid alternates pink and
 // purple. Numbering stays *within* each volume, so adding Volume 3 later just slots
 // a third colour into the rotation without renumbering anything.
+// break-ui: ?data=worst swaps in realistic worst-case cards. Dev only; dropped from production.
+const WORST = import.meta.env.DEV && new URLSearchParams(location.search).get('data') === 'worst'
 const byVol = new Map<number, Card[]>()
-for (const c of rawCards as Card[]) byVol.set(c.vol, [...(byVol.get(c.vol) ?? []), c])
+for (const c of WORST ? worstCase(rawCards as Card[]) : (rawCards as Card[])) byVol.set(c.vol, [...(byVol.get(c.vol) ?? []), c])
 const volumes = [...byVol.keys()].sort()
 const cards: Card[] = []
 for (let i = 0; i < Math.max(...[...byVol.values()].map((l) => l.length)); i++)
@@ -28,6 +32,11 @@ for (let i = 0; i < Math.max(...[...byVol.values()].map((l) => l.length)); i++)
     const c = byVol.get(v)![i]
     if (c) cards.push(c)
   }
+
+// On a phone the grid is two across. Volumes alternate in the array, which would stack one
+// colour per column; swapping each second pair of tiles makes the phone grid a checkerboard.
+// CSS applies this order only below 560px, so the desktop grid keeps its own order.
+const phoneOrder = (i: number) => (Math.floor(i / 2) % 2 ? (i % 2 === 0 ? i + 1 : i - 1) : i)
 
 function matches(c: Card, q: string) {
   if (!q) return true
@@ -166,8 +175,14 @@ export default function App() {
 
           {visible.length > 0 && (
             <div className="grid">
-              {visible.map((c) => (
-                <button key={c.id} className="tile" data-vol={c.vol} onClick={(e) => openCard(c.id, e)}>
+              {visible.map((c, i) => (
+                <button
+                  key={c.id}
+                  className="tile"
+                  data-vol={c.vol}
+                  style={{ '--po': phoneOrder(i) } as CSSProperties}
+                  onClick={(e) => openCard(c.id, e)}
+                >
                   <span className="tile-art">
                     <Illustration src={c.image} className="tile-illo" lazy />
                   </span>
@@ -235,7 +250,7 @@ export default function App() {
         <div className="footer-row">
           <div className="footer-links">
             <PdfDownload className="footer-nav" label="Download the PDF" up />
-            <a className="footer-nav" href={BUY_URL} target="_blank" rel="noreferrer">
+            <a className="footer-nav footer-buy" href={BUY_URL} target="_blank" rel="noreferrer">
               Buy the books
             </a>
             {/* Actions, then credits. Inside the wrapper so it leaves with them on a phone. */}
@@ -266,6 +281,7 @@ export default function App() {
         />
       )}
       {suggesting && <SuggestModal onClose={closeSuggest} />}
+      {import.meta.env.DEV && <DataToggle worst={WORST} />}
     </>
   )
 }
