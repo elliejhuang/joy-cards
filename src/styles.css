@@ -2931,11 +2931,12 @@ p {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
-  /* Card headings on a phone: 16px, the size Material 3 uses for a card's title (Title
-     Medium, 16/24), two lines at most. The author line goes on a phone; the art gets the room. */
+  /* Card headings on a phone: 14px, the smallest size that keeps every title to two lines at
+     360px (checked by sweep). 14px is also the readable floor for a card title. The author line
+     goes on a phone; the art gets the room. */
   .tile-title {
-    font-size: 16px;
-    line-height: 20px;
+    font-size: 14px;
+    line-height: 18px;
     /* A long hyphenated word ("Cross-Disciplinary") breaks rather than push past the tile. */
     overflow-wrap: anywhere;
   }
