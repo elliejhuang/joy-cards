@@ -7,3 +7,4 @@ dist
 # The National 2 .otf originals. Only the .woff2 conversions in public/fonts/ are
 # served and committed — these are kept locally as the conversion source.
 local-fonts/
+dist-vol3

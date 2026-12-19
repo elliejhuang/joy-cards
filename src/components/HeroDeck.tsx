@@ -87,9 +87,9 @@ function LeavingCard({ card, onDone }: { card: Card; onDone: () => void }) {
   )
 }
 
-type Props = { hero: Card; onOpen: (id: string, e: MouseEvent<HTMLElement>) => void; onShuffle: () => void }
+type Props = { hero: Card; volumes: number[]; onOpen: (id: string, e: MouseEvent<HTMLElement>) => void; onShuffle: () => void }
 
-export function HeroDeck({ hero, onOpen, onShuffle }: Props) {
+export function HeroDeck({ hero, volumes, onOpen, onShuffle }: Props) {
   const [leaving, setLeaving] = useState<{ key: number; card: Card }[]>([])
   const keyRef = useRef(0)
 
@@ -99,8 +99,8 @@ export function HeroDeck({ hero, onOpen, onShuffle }: Props) {
     onShuffle()
   }
 
-  // The card behind is always the other volume — it's what the next shuffle brings forward.
-  const behindVol = hero.vol === 1 ? 2 : 1
+  // The card behind is the next volume along — it's what the next shuffle brings forward.
+  const behindVol = volumes[(volumes.indexOf(hero.vol) + 1) % volumes.length]
 
   return (
     <>

@@ -8,6 +8,7 @@ import { HeroDeck } from './components/HeroDeck'
 import { PdfDownload } from './components/PdfDownload'
 import { worstCase } from './dev/worstCase'
 import { DataToggle } from './dev/DataToggle'
+import { dummyVol3 } from './dev/dummyVol3'
 
 // Markbot (github.com/elliejhuang/markbot) — dev-only review overlay. It self-mounts on
 // load; the dynamic import sits behind DEV so Rollup emits no chunk for it in production,
@@ -23,8 +24,12 @@ const BUY_URL = 'https://stillnorthbooks.com/search/local_books?q=little%20book%
 // a third colour into the rotation without renumbering anything.
 // break-ui: ?data=worst swaps in realistic worst-case cards. Dev only; dropped from production.
 const WORST = import.meta.env.DEV && new URLSearchParams(location.search).get('data') === 'worst'
+// Placeholder Volume 3 (teal), only when the build asks for it (see dev/dummyVol3.ts).
+const DUMMY3 =
+  import.meta.env.VITE_DUMMY_VOL3 === '1' || (import.meta.env.DEV && new URLSearchParams(location.search).get('vol3') === '1')
+const baseCards = WORST ? worstCase(rawCards as Card[]) : (rawCards as Card[])
 const byVol = new Map<number, Card[]>()
-for (const c of WORST ? worstCase(rawCards as Card[]) : (rawCards as Card[])) byVol.set(c.vol, [...(byVol.get(c.vol) ?? []), c])
+for (const c of DUMMY3 ? [...baseCards, ...dummyVol3(rawCards as Card[])] : baseCards) byVol.set(c.vol, [...(byVol.get(c.vol) ?? []), c])
 const volumes = [...byVol.keys()].sort()
 const cards: Card[] = []
 for (let i = 0; i < Math.max(...[...byVol.values()].map((l) => l.length)); i++)
@@ -36,7 +41,16 @@ for (let i = 0; i < Math.max(...[...byVol.values()].map((l) => l.length)); i++)
 // On a phone the grid is two across. Volumes alternate in the array, which would stack one
 // colour per column; swapping each second pair of tiles makes the phone grid a checkerboard.
 // CSS applies this order only below 560px, so the desktop grid keeps its own order.
-const phoneOrder = (i: number) => (Math.floor(i / 2) % 2 ? (i % 2 === 0 ? i + 1 : i - 1) : i)
+// With three volumes the plain 1, 2, 3, 1, 2, 3 rotation is already staggered in two columns,
+// so only the two-volume deck needs the swap.
+const phoneOrder = (i: number) => (volumes.length === 2 && Math.floor(i / 2) % 2 ? (i % 2 === 0 ? i + 1 : i - 1) : i)
+// The three-across desktop grid would make each column one colour with three volumes (1, 2, 3
+// per row), so each row is shifted one place along from the last. Other cases need nothing.
+const deskOrder = (i: number) => {
+  if (volumes.length !== 3) return i
+  const row = Math.floor(i / 3)
+  return row * 3 + ((((i % 3) - row) % 3) + 3) % 3
+}
 
 function matches(c: Card, q: string) {
   if (!q) return true
@@ -64,8 +78,9 @@ export default function App() {
 
   // Each shuffle deals a random card from the other volume, so the deck colour alternates.
   const shuffle = () => {
-    const otherVol = hero.vol === 1 ? 2 : 1
-    const pool = cards.filter((c) => c.vol === otherVol)
+    // Cycle to the next volume (1 → 2 → 3 → 1), so the deck colour keeps changing.
+    const next = volumes[(volumes.indexOf(hero.vol) + 1) % volumes.length]
+    const pool = cards.filter((c) => c.vol === next)
     setHeroId(pool[Math.floor(Math.random() * pool.length)].id)
   }
 
@@ -114,7 +129,7 @@ export default function App() {
             </a>
           </div>
 
-          <HeroDeck hero={hero} onOpen={openCard} onShuffle={shuffle} />
+          <HeroDeck hero={hero} volumes={volumes} onOpen={openCard} onShuffle={shuffle} />
 
           {/* Points down into the grid. It rests, then bobs three times, then rests again —
               a nudge, not a metronome. Reduced motion switches it off globally. */}
@@ -180,7 +195,7 @@ export default function App() {
                   key={c.id}
                   className="tile"
                   data-vol={c.vol}
-                  style={{ '--po': phoneOrder(i) } as CSSProperties}
+                  style={{ '--po': phoneOrder(i), '--do': deskOrder(i) } as CSSProperties}
                   onClick={(e) => openCard(c.id, e)}
                 >
                   <span className="tile-art">

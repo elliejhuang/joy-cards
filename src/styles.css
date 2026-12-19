@@ -84,6 +84,13 @@
   --pink-deep: #4a1a8c;
 }
 
+/* Volume 3 is teal. */
+[data-vol='3'] {
+  --card: #a9e9e1;
+  --pink: #0b7f78;
+  --pink-deep: #075a56;
+}
+
 *,
 *::before,
 *::after {
@@ -1020,6 +1027,7 @@ p {
      the lavender of the page, just washed out, so this pushes it toward the pink of the
      sticker rather than introducing a new colour. */
   background:
+    linear-gradient(rgb(253 239 248 / var(--veil, 0.25)), rgb(253 239 248 / var(--veil, 0.25))),
     linear-gradient(rgb(255 150 205 / 0.16), rgb(255 150 205 / 0.16)),
     url('/footer/joy-field.webp') center 42% / cover no-repeat,
     var(--page);
@@ -1090,7 +1098,7 @@ p {
      painting. The weight stays at Normal. */
   font-size: 17px;
   font-weight: 400;
-  line-height: 27px;
+  line-height: 25px;
   color: #3d2560;
 }
 
@@ -1504,7 +1512,7 @@ p {
 .detail-col p {
   margin-top: 0.65em;
   font-size: clamp(15px, min(2.45cqh, 1.6cqw), 20px);
-  line-height: 1.55;
+  line-height: 1.45;
   color: var(--ink);
 }
 .detail-col .subhead {
@@ -1637,7 +1645,7 @@ p {
   display: none;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 860px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
   .field-hint {
     font-size: 17px;
   }
@@ -1866,7 +1874,7 @@ p {
 /* On a phone the footer has to give something up to keep the page margins: the step
    count and dots go, the gaps tighten, and the primary button takes
    whatever room is left rather than overflowing the box. */
-@media (max-width: 560px) {
+@media (max-width: 560px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
   .suggest-foot {
     gap: 8px;
     min-height: 76px;
@@ -2079,7 +2087,7 @@ p {
   white-space: nowrap;
 }
 
-@media (max-width: 560px) {
+@media (max-width: 560px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
   .celebrate .thanks-fine {
     white-space: normal;
   }
@@ -2202,7 +2210,7 @@ p {
 
 /* ---------- Small screens ---------- */
 
-@media (max-width: 860px) {
+@media (max-width: 860px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
   .modal-layer {
     --modal-pad: 24px;
   }
@@ -2282,6 +2290,14 @@ p {
   }
 }
 
+/* Three across with three volumes: each row is shifted along one (deskOrder in App), so no
+   column is a single colour. */
+@media (min-width: 1240px) {
+  .tile {
+    order: var(--do, 0);
+  }
+}
+
 /* Two across below 1240, where three would draw the illustration smaller than it was
    before Eugene asked for it bigger; one across on a tablet and down, where two would
    do the same. Measured at the edges: 1240 gives 246px of drawing, 1239 gives 442,
@@ -2298,7 +2314,7 @@ p {
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 560px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
   /* A 640:400 tile at full phone width is only ~210px tall, which squeezes the
      illustration between the two reserved title lines and the byline. Letting it run
      a little taller than the card's own ratio here keeps the art legible; the shape
@@ -2837,7 +2853,7 @@ p {
    it come the cards two across, with search, the byline and Buy the books. The PDF and
    Suggest are desktop-only. Hidden with CSS rather than removed, so resizing a window
    never loses anything. */
-@media (max-width: 560px) {
+@media (max-width: 560px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
   .scroll-cue,
   .desk-only,
   .footer-ask {
@@ -2906,13 +2922,21 @@ p {
      read as the same size. */
   .footer-blurb {
     font-size: 16px;
-    line-height: 26px;
+    line-height: 23px;
   }
   .footer-nav {
     font-size: 13px;
     line-height: 18px;
     /* 18 + 2 x 13 = 44px: a full-size tap target. */
     padding-block: 13px;
+  }
+  /* The Buy pill is also a .footer-nav, so the two rules above set its size and the negative
+     margin that grows a link's tap target. That margin pulled the pill up into the blurb and
+     down over the credit line, and left it only 44px tall. Here it gets its own air: more
+     padding above and below the label, and no pull on its neighbours. */
+  .footer-nav.footer-buy {
+    padding: 18px 22px;
+    margin: 0;
   }
   .hero-sub {
     font-size: 16px;
