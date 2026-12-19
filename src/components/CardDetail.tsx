@@ -5,11 +5,11 @@ import { Modal, type ModalHandle } from './Modal'
 import { ScrollArea } from './ScrollArea'
 import { flipOpen } from '../flipOpen'
 import { linkify } from '../linkify'
-import { PHONE_QUERY, STACKED_QUERY } from '../phone'
+import { SHEET_QUERY, STACKED_QUERY } from '../phone'
 
 /** True on a phone-width screen. Same breakpoint as the phone rules in styles.css. */
 function usePhone() {
-  const q = PHONE_QUERY
+  const q = SHEET_QUERY
   const [phone, setPhone] = useState(() => window.matchMedia(q).matches)
   useEffect(() => {
     const m = window.matchMedia(q)
@@ -253,7 +253,7 @@ export function CardDetail({ card, prev, next, onClose, onStep, origin }: Props)
     const dialog = innerRef.current?.closest<HTMLElement>('.dialog')
     if (!dialog || !origin) return
     // On a phone the card rises from the bottom as a sheet instead (CSS sheet-up).
-    if (window.matchMedia(PHONE_QUERY).matches) return
+    if (window.matchMedia(SHEET_QUERY).matches) return
     return flipOpen(origin, dialog)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -287,7 +287,7 @@ export function CardDetail({ card, prev, next, onClose, onStep, origin }: Props)
     const dialog = inner?.closest<HTMLElement>('.dialog')
     if (!inner || !strip || !dialog) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const phone = window.matchMedia(PHONE_QUERY)
+    const phone = window.matchMedia(SHEET_QUERY)
     const EASE = 'cubic-bezier(0.22, 0.8, 0.24, 1)'
     let id: number | null = null
     let x0 = 0

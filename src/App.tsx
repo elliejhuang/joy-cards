@@ -116,6 +116,9 @@ export default function App() {
     <>
       <main id="top">
         <section className="hero">
+          {/* Wrappers are transparent (display: contents) except on a sideways phone, where the
+              text group and the deck become the two columns. */}
+          <div className="hero-text">
           <h1 className="hero-title">Joy Cards</h1>
           <p className="hero-sub">A crowdsourced collection of tiny ways to bring joy into teaching and learning.</p>
           <p className="hero-editor">Edited by Eugene Korsunskiy</p>
@@ -128,8 +131,11 @@ export default function App() {
               Buy the books
             </a>
           </div>
+          </div>
 
-          <HeroDeck hero={hero} volumes={volumes} onOpen={openCard} onShuffle={shuffle} />
+          <div className="hero-deck">
+            <HeroDeck hero={hero} volumes={volumes} onOpen={openCard} onShuffle={shuffle} />
+          </div>
 
           {/* Points down into the grid. It rests, then bobs three times, then rests again —
               a nudge, not a metronome. Reduced motion switches it off globally. */}

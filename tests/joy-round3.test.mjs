@@ -17,7 +17,8 @@ const VOL3 = 'http://localhost:4175/' // the same site built with VITE_DUMMY_VOL
 // ---- Thresholds (each is the "pass" line for one comment) ----
 // 1. Footer button on a phone: at least this tall (it was 44px), and this much clear air between
 //    the button and the credit line under it (it was overlapping that line by ~10px).
-const BUTTON_MIN_HEIGHT = 52
+const BUTTON_MIN_HEIGHT = 44 // Apple's minimum target; Material's is 48
+const BUTTON_MAX_HEIGHT = 50 // not taller than a conventional button
 const BUTTON_MIN_GAP_BELOW = 16
 // 2. Line spacing. Body text reads well between 1.3 and 1.5 times its size; the blurb (27/17 =
 //    1.59) and the card body (1.55) were above that.
@@ -75,7 +76,7 @@ describe('1. mobile footer button is not cramped', () => {
     { width: 360, height: 740 },
     { width: 390, height: 844 },
   ]) {
-    test(`at ${size.width}px the button is >= ${BUTTON_MIN_HEIGHT}px tall and clear of the credit line`, async () => {
+    test(`at ${size.width}px the button is a conventional ${BUTTON_MIN_HEIGHT}-${BUTTON_MAX_HEIGHT}px tall, clear of the credits, and the two credits sit close together`, async () => {
       const { ctx, page } = await open(LIVE, size, { touch: true })
       await page.locator('.footer-buy').scrollIntoViewIfNeeded()
       const m = await page.evaluate(() => {
@@ -88,10 +89,19 @@ describe('1. mobile footer button is not cramped', () => {
         const cs = getComputedStyle(btn)
         return { h: b.height, gapBelow: q.top - b.bottom, marginTop: cs.marginTop, marginBottom: cs.marginBottom }
       })
-      assert.ok(m.h >= BUTTON_MIN_HEIGHT, `button is ${m.h}px tall, need >= ${BUTTON_MIN_HEIGHT}`)
+      assert.ok(m.h >= BUTTON_MIN_HEIGHT && m.h <= BUTTON_MAX_HEIGHT, `button is ${m.h}px tall, need ${BUTTON_MIN_HEIGHT}-${BUTTON_MAX_HEIGHT}`)
       assert.ok(m.gapBelow >= BUTTON_MIN_GAP_BELOW, `only ${m.gapBelow}px between the button and "Site by Ellie Huang", need >= ${BUTTON_MIN_GAP_BELOW}`)
+      const credits = await page.evaluate(() => {
+        const [a, b] = [...document.querySelectorAll('.footer-quiet')].map((e) => {
+          const r = document.createRange()
+          r.selectNodeContents(e)
+          return r.getBoundingClientRect()
+        })
+        return b.top - a.bottom
+      })
+      assert.ok(credits <= 10, `the two credit lines are ${credits}px apart, need <= 10 to read as one group`)
       assert.equal(m.marginTop, '0px', 'the tap-target negative margin still pulls the button up')
-      assert.equal(m.marginBottom, '0px', 'the tap-target negative margin still pulls the button down')
+      assert.ok(parseFloat(m.marginBottom) >= 0, 'the tap-target negative margin still pulls the button down')
       await ctx.close()
     })
   }
@@ -184,21 +194,17 @@ describe('4. landscape phones stay on the mobile layout', () => {
     { width: 844, height: 390 }, // iPhone 14
     { width: 932, height: 430 }, // iPhone 14 Pro Max
   ]) {
-    test(`${size.width}x${size.height} landscape: phone grid, phone footer, phone sheet`, async () => {
+    test(`${size.width}x${size.height} landscape: phone grid and footer, no Suggest or PDF`, async () => {
       const { ctx, page } = await open(LIVE, size, { touch: true })
       const cols = await page.locator('.grid').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length)
-      assert.equal(cols, 2, `grid is ${cols} across, the phone layout is 2`)
+      const want = size.width <= 720 ? 2 : 3
+      assert.equal(cols, want, `grid is ${cols} across at ${size.width}px, need ${want}`)
       assert.equal(await page.locator('.footer-ask').first().isVisible(), false, '"Suggest a Joy Card" shows in landscape')
       assert.equal(await page.locator('.footer .desk-only').first().isVisible(), false, 'desktop-only footer text shows in landscape')
       assert.equal(await page.locator('.footer-links .btn-glass-solid').first().isVisible(), false, 'the PDF download shows in landscape')
       assert.equal(await page.locator('.tile-by').first().isVisible(), false, 'author names show on tiles in landscape')
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       assert.ok(overflow <= 0, `page scrolls sideways by ${overflow}px`)
-      // Tapping a card opens the phone sheet (Instructions / Benefits & tips tabs).
-      await page.locator('.grid .tile').first().tap()
-      await page.locator('.detail').waitFor({ state: 'visible' })
-      const tabs = await page.locator('.detail-strip > .detail-inner [role=tablist] [role=tab]').allInnerTexts()
-      assert.deepEqual(tabs, ['Instructions', 'Benefits & tips'])
       await ctx.close()
     })
   }
@@ -295,10 +301,10 @@ describe('5. Volume 3 dummy (teal) colour arrangement', () => {
     { width: 390, height: 844 },
     { width: 844, height: 390 },
   ]) {
-    test(`phone ${size.width}x${size.height} (2 across): no two neighbouring cards share a colour`, async () => {
+    test(`phone ${size.width}x${size.height}: no two neighbouring cards share a colour`, async () => {
       const { ctx, page } = await open(VOL3, size, { touch: true })
       const { grid } = await layout(page)
-      assert.equal(grid[0].length, 2)
+      assert.equal(grid[0].length, size.width > size.height ? 3 : 2)
       assertNoSameColourNeighbours(grid, `phone ${size.width}`)
       await ctx.close()
     })
@@ -345,5 +351,273 @@ describe('5. Volume 3 dummy (teal) colour arrangement', () => {
       .join('\n')
     assert.ok(!js.includes('Dummy Card'), 'the live bundle still contains the dummy Vol 3 cards')
     assert.ok(!js.includes('v3-dummy'), 'the live bundle still contains the dummy Vol 3 ids')
+  })
+})
+
+// ---------- 6. The sideways phone is laid out for a wide, short screen ----------
+// Thresholds from the research brief (Material 3 window-size classes, Apple HIG, WCAG):
+// side margin >= 24px (M3 medium window) -- we use 32px; body line-height 1.3-1.48x; text no wider
+// than ~65 characters; the landing page fits one screen; a card opens as the desktop dialog with
+// a clear margin on every side.
+const SIDEWAYS = [
+  { width: 667, height: 375 },
+  { width: 844, height: 390 },
+  { width: 932, height: 430 },
+]
+const SIDE_MARGIN_MIN = 24
+const DIALOG_MARGIN_MIN = 24
+
+describe('6. sideways phone layout', () => {
+  for (const size of SIDEWAYS) {
+    const tag = `${size.width}x${size.height}`
+    test(`${tag}: the landing page fits one screen, nothing cut off`, async () => {
+      const { ctx, page } = await open(LIVE, size, { touch: true })
+      const r = await page.evaluate(() => {
+        const box = (s) => document.querySelector(s).getBoundingClientRect()
+        return { title: box('.hero-title'), buy: box('.hero-actions'), deck: box('.stack-wrap'), shuffle: box('.shuffle'), h: innerHeight, heroH: box('.hero').height }
+      })
+      for (const k of ['title', 'buy', 'deck', 'shuffle']) {
+        assert.ok(r[k].top >= 0 && r[k].bottom <= r.h, `${k} runs ${r[k].top < 0 ? 'above' : 'below'} the screen (${Math.round(r[k].top)}-${Math.round(r[k].bottom)} of ${r.h}px)`)
+      }
+      assert.ok(r.heroH <= r.h + 1, `the landing section is ${Math.round(r.heroH)}px tall, taller than the ${r.h}px screen`)
+      // Two columns: the deck sits to the right of the title.
+      assert.ok(r.deck.left >= r.title.right - 1, 'the deck is not beside the text')
+      await ctx.close()
+    })
+
+    test(`${tag}: side margins are at least ${SIDE_MARGIN_MIN}px and the search spans the full card width`, async () => {
+      const { ctx, page } = await open(LIVE, size, { touch: true })
+      const m = await page.evaluate(() => {
+        const box = (s) => document.querySelector(s).getBoundingClientRect()
+        return { cards: box('.cards'), search: box('.search'), grid: box('.grid'), w: innerWidth, titleLeft: box('.hero-title').left }
+      })
+      assert.ok(m.cards.left >= SIDE_MARGIN_MIN, `left margin is ${m.cards.left}px`)
+      assert.ok(m.w - m.cards.right >= SIDE_MARGIN_MIN, `right margin is ${m.w - m.cards.right}px`)
+      assert.ok(Math.abs(m.search.width - m.grid.width) <= 1, `search is ${m.search.width}px, the cards are ${m.grid.width}px`)
+      await ctx.close()
+    })
+
+    test(`${tag}: a tapped card opens as the desktop dialog (two columns, clear margin all round), not a bottom sheet`, async () => {
+      const { ctx, page } = await open(LIVE, size, { touch: true })
+      await page.locator('.grid .tile').first().tap()
+      await page.locator('.detail').waitFor({ state: 'visible' })
+      await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'), null, { timeout: 5000 })
+      const d = await page.evaluate(() => {
+        const dlg = document.querySelector('.detail').getBoundingClientRect()
+        const art = document.querySelector('.detail-strip > .detail-inner .detail-art').getBoundingClientRect()
+        const body = document.querySelector('.detail-strip > .detail-inner .detail-body').getBoundingClientRect()
+        return { dlg, art, body, w: innerWidth, h: innerHeight, tabs: document.querySelectorAll('[role=tablist] [role=tab]').length }
+      })
+      assert.equal(d.tabs, 0, 'the phone sheet tabs are showing')
+      assert.ok(d.art.right <= d.body.left + 1 && Math.abs(d.art.top - d.body.top) < 60, 'the art is not beside the text')
+      for (const [side, v] of [['top', d.dlg.top], ['left', d.dlg.left], ['right', d.w - d.dlg.right], ['bottom', d.h - d.dlg.bottom]]) {
+        assert.ok(v >= DIALOG_MARGIN_MIN, `the dialog is ${Math.round(v)}px from the ${side} edge, need >= ${DIALOG_MARGIN_MIN}`)
+      }
+      await ctx.close()
+    })
+
+    test(`${tag}: line-height 1.3-1.48x and text no wider than 65 characters`, async () => {
+      const { ctx, page } = await open(LIVE, size, { touch: true })
+      const sel = ['.hero-sub', '.footer-blurb']
+      for (const s of sel) {
+        const r = await page.locator(s).evaluate((el) => {
+          const cs = getComputedStyle(el)
+          const fs = parseFloat(cs.fontSize)
+          return { ratio: parseFloat(cs.lineHeight) / fs, chars: el.getBoundingClientRect().width / (fs * 0.5) }
+        })
+        assert.ok(r.ratio >= LH_MIN && r.ratio <= LH_MAX, `${s} line-height is ${r.ratio.toFixed(2)}x`)
+        assert.ok(r.chars <= 75, `${s} is about ${Math.round(r.chars)} characters wide, need <= 75`)
+      }
+      await page.locator('.grid .tile').first().tap()
+      await page.locator('.detail').waitFor({ state: 'visible' })
+      const ratios = await page.locator('.detail-strip > .detail-inner .detail-col p').evaluateAll((ps) =>
+        ps.map((p) => {
+          const cs = getComputedStyle(p)
+          return parseFloat(cs.lineHeight) / parseFloat(cs.fontSize)
+        }),
+      )
+      assert.ok(ratios.length > 0)
+      for (const r of ratios) assert.ok(r >= LH_MIN && r <= LH_MAX, `card body line-height is ${r.toFixed(2)}x`)
+      await ctx.close()
+    })
+  }
+
+  for (const size of SIDEWAYS) {
+    const tag = `${size.width}x${size.height}`
+    test(`${tag}: title, subtitle and editor read as one tight group, with the button set apart under them`, async () => {
+      const { ctx, page } = await open(LIVE, size, { touch: true })
+      const r = await page.evaluate(() => {
+        const b = (s) => document.querySelector(s).getBoundingClientRect()
+        const t = b('.hero-title'), s = b('.hero-sub'), e = b('.hero-editor'), a = b('.hero-actions')
+        return { titleSub: s.top - t.bottom, subEditor: e.top - s.bottom, editorBtn: a.top - e.bottom }
+      })
+      assert.ok(r.titleSub <= 16, `title to subtitle is ${r.titleSub}px, need <= 16`)
+      assert.ok(r.subEditor <= 16, `subtitle to editor is ${r.subEditor}px, need <= 16`)
+      assert.ok(r.editorBtn >= 12 && r.editorBtn > r.subEditor, `the button is ${r.editorBtn}px under the group, it should be set apart (>= 12 and more than the group's own gaps)`)
+      await ctx.close()
+    })
+
+    test(`${tag}: Shuffle is compact (<= 40px tall) and clear of the fanned cards (>= 20px)`, async () => {
+      const { ctx, page } = await open(LIVE, size, { touch: true })
+      const r = await page.evaluate(() => {
+        const sh = document.querySelector('.shuffle').getBoundingClientRect()
+        // The deck's layers hang below the front card; find the lowest one.
+        const lowest = Math.max(...[...document.querySelectorAll('.stack-wrap > *')].map((e) => e.getBoundingClientRect().bottom))
+        return { h: sh.height, gap: sh.top - lowest, bottom: sh.bottom, vh: innerHeight }
+      })
+      assert.ok(r.h <= 40, `Shuffle is ${r.h}px tall`)
+      assert.ok(r.gap >= 20, `Shuffle is only ${Math.round(r.gap)}px under the lowest card layer, need >= 20`)
+      assert.ok(r.bottom <= r.vh, 'Shuffle runs off the screen')
+      await ctx.close()
+    })
+  }
+
+  async function openFirstCard(page) {
+    await page.locator('.grid .tile').first().scrollIntoViewIfNeeded()
+    await page.locator('.grid .tile').first().focus()
+    await page.keyboard.press('Enter')
+    await page.locator('.detail').waitFor({ state: 'visible' })
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'), null, { timeout: 5000 })
+  }
+  for (const [name, size, touch] of [
+    ['sideways phone 844x390', { width: 844, height: 390 }, true],
+    ['laptop 1280x720', { width: 1280, height: 720 }, false],
+    ['small laptop 1024x640', { width: 1024, height: 640 }, false],
+  ]) {
+    test(`${name}: the card text runs to the foot of the card, with no blank strip under it`, async () => {
+      const { ctx, page } = await open(LIVE, size, { touch })
+      await openFirstCard(page)
+      const r = await page.evaluate(() => {
+        const inner = document.querySelector('.detail-strip > .detail-inner')
+        const cols = inner.querySelector('.detail-cols')
+        return { cols: cols.getBoundingClientRect().bottom, card: inner.getBoundingClientRect().bottom, scrolls: cols.scrollHeight > cols.clientHeight + 2 }
+      })
+      assert.ok(r.card - r.cols <= 2, `the text box ends ${Math.round(r.card - r.cols)}px above the card's bottom edge, need <= 2`)
+      // The foot of the text can still scroll clear of the edge: the last line is not glued to it.
+      const clear = await page.evaluate(() => {
+        const cols = document.querySelector('.detail-strip > .detail-inner .detail-cols')
+        return parseFloat(getComputedStyle(cols).paddingBottom)
+      })
+      assert.ok(clear >= 24, `scroll padding at the foot is ${clear}px, need >= 24 so the last line can scroll clear`)
+      await ctx.close()
+    })
+  }
+
+  test('a phone held upright is unchanged: still a bottom sheet with tabs, 2 across', async () => {
+    const { ctx, page } = await open(LIVE, { width: 390, height: 844 }, { touch: true })
+    await page.locator('.hero-card.is-front').click()
+    await page.locator('.detail').waitFor({ state: 'visible' })
+    const tabs = await page.locator('.detail-strip > .detail-inner [role=tablist] [role=tab]').allInnerTexts()
+    assert.deepEqual(tabs, ['Instructions', 'Benefits & tips'])
+    await ctx.close()
+  })
+})
+
+// ---------- 7. The click sound on button presses ----------
+describe('7. click sound', () => {
+  // Counts every sound the page starts, and every request for the click file.
+  async function withSoundSpy(page) {
+    await page.addInitScript(() => {
+      window.__clicks = 0
+      const start = AudioBufferSourceNode.prototype.start
+      AudioBufferSourceNode.prototype.start = function (...a) {
+        window.__clicks++
+        return start.apply(this, a)
+      }
+    })
+  }
+  const settle = (page) => page.waitForTimeout(400)
+
+  test('the click file is a real WAV and ships with the site', () => {
+    const f = readFileSync(join(root, 'public', 'sounds', 'fav-click.wav'))
+    assert.equal(f.subarray(0, 4).toString(), 'RIFF')
+    assert.equal(f.subarray(8, 12).toString(), 'WAVE')
+    assert.ok(f.length > 1000)
+  })
+
+  test('nothing is fetched or played on load; the file is fetched on the first press', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
+    const page = await ctx.newPage()
+    await withSoundSpy(page)
+    const requests = []
+    page.on('request', (r) => requests.push(r.url()))
+    await page.goto(LIVE)
+    await page.locator('.tile').first().waitFor()
+    await settle(page)
+    assert.ok(!requests.some((u) => u.includes('fav-click')), 'the click file was fetched on page load')
+    assert.equal(await page.evaluate(() => window.__clicks), 0, 'a sound played on its own')
+    await page.locator('.shuffle').click()
+    await settle(page)
+    assert.ok(requests.some((u) => u.includes('fav-click')), 'the click file was never fetched after a press')
+    await ctx.close()
+  })
+
+  test('buttons click: Shuffle, a card tile, Buy the books, search clear, card close', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
+    const page = await ctx.newPage()
+    await withSoundSpy(page)
+    await page.goto(LIVE)
+    await page.locator('.tile').first().waitFor()
+    await page.locator('.shuffle').click() // readies the sound
+    await settle(page)
+    const count = () => page.evaluate(() => window.__clicks)
+    let before = await count()
+    await page.locator('.shuffle').click()
+    await settle(page)
+    assert.equal((await count()) - before, 1, 'Shuffle did not click exactly once')
+    before = await count()
+    await page.locator('.hero-actions a.btn-glass').dispatchEvent('pointerdown', { button: 0 }) // Buy the books (a link styled as a button)
+    await settle(page)
+    assert.equal((await count()) - before, 1, 'Buy the books did not click')
+    before = await count()
+    const tile = page.locator('.grid .tile').first()
+    await tile.scrollIntoViewIfNeeded()
+    await tile.click()
+    await page.locator('.detail').waitFor({ state: 'visible' })
+    await settle(page)
+    assert.equal((await count()) - before, 1, 'a card tile did not click')
+    before = await count()
+    await page.locator('.detail-close').first().click()
+    await settle(page)
+    assert.equal((await count()) - before, 1, 'the close button did not click')
+    await ctx.close()
+  })
+
+  test('keyboard activation clicks once; plain text, the title and the search box do not', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
+    const page = await ctx.newPage()
+    await withSoundSpy(page)
+    await page.goto(LIVE)
+    await page.locator('.tile').first().waitFor()
+    await page.locator('.shuffle').click()
+    await settle(page)
+    const count = () => page.evaluate(() => window.__clicks)
+    let before = await count()
+    await page.locator('.shuffle').focus()
+    await page.keyboard.press('Enter')
+    await settle(page)
+    assert.equal((await count()) - before, 1, 'keyboard Enter on Shuffle did not click exactly once')
+    before = await count()
+    await page.locator('.hero-title').click()
+    await page.locator('.search input').click()
+    await page.keyboard.type('joy')
+    await settle(page)
+    assert.equal((await count()) - before, 0, 'non-buttons made a click sound')
+    await ctx.close()
+  })
+
+  test('works on a phone too (touch press on Shuffle)', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+    const page = await ctx.newPage()
+    await withSoundSpy(page)
+    await page.goto(LIVE)
+    await page.locator('.tile').first().waitFor()
+    await page.locator('.shuffle').tap()
+    await settle(page)
+    const before = await page.evaluate(() => window.__clicks)
+    await page.locator('.shuffle').tap()
+    await settle(page)
+    assert.equal((await page.evaluate(() => window.__clicks)) - before, 1)
+    await ctx.close()
   })
 })

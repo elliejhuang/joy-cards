@@ -2,6 +2,11 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import './styles.css'
+import './sound'
+import { IN_MARKBOT_FRAME } from './phone'
+
+// Dev only: lets Markbot's sideways phone frame use the landscape-phone layout (see phone.ts).
+if (IN_MARKBOT_FRAME) import('./dev/previewTouch').then((m) => m.allowTouchlessLandscape())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

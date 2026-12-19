@@ -99,8 +99,10 @@ export function HeroDeck({ hero, volumes, onOpen, onShuffle }: Props) {
     onShuffle()
   }
 
-  // The card behind is the next volume along — it's what the next shuffle brings forward.
-  const behindVol = volumes[(volumes.indexOf(hero.vol) + 1) % volumes.length]
+  // The layers behind step through the volumes in order, nearest first, so the next shuffle's
+  // colour is the one right behind the front card and, with three volumes, all three colours
+  // show in the fan. (With two volumes this is the old pink / purple / pink alternation.)
+  const behind = (n: number) => volumes[(volumes.indexOf(hero.vol) + n) % volumes.length]
 
   return (
     <>
@@ -108,9 +110,9 @@ export function HeroDeck({ hero, volumes, onOpen, onShuffle }: Props) {
         {/* Four layers, fanned left and right rather than stepping straight down, and
             alternating colour: pink / purple / pink / purple. Rendered deepest-first so
             DOM order already matches the stacking order. */}
-        <div className="stack-back stack-slot3" data-vol={behindVol} />
-        <div className="stack-back stack-slot2" data-vol={hero.vol} />
-        <div className="stack-back stack-slot1" data-vol={behindVol} />
+        <div className="stack-back stack-slot3" data-vol={behind(3)} />
+        <div className="stack-back stack-slot2" data-vol={behind(2)} />
+        <div className="stack-back stack-slot1" data-vol={behind(1)} />
         {leaving.map(({ key, card }) => (
           <LeavingCard key={key} card={card} onDone={() => setLeaving((l) => l.filter((x) => x.key !== key))} />
         ))}
