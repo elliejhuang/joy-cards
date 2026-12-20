@@ -1022,6 +1022,37 @@ p {
   isolation: isolate;
 }
 
+/* Observe the actual end of the painting without adding space to the footer. */
+.footer-end {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  pointer-events: none;
+}
+
+.footer-browser-edge {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  html[data-footer-edge] {
+    background-color: var(--page);
+  }
+
+  /* Safari samples fixed elements at the viewport edge for toolbar appearance.
+     A transparent edge allows the scroll-edge effect to use the painting when
+     the browser supports it. The element has no visible fill or hit area. */
+  .footer-browser-edge {
+    display: block;
+    position: fixed;
+    inset: auto 0 0;
+    height: 4px;
+    z-index: 9;
+    background-color: transparent;
+    pointer-events: none;
+  }
+}
+
 /* The painting, cover-fit and anchored to its horizon rather than its centre so the
    rainbow stays in frame as the viewport widens. */
 .footer-field {
