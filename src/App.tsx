@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import rawCards from './data/cards.json'
 import type { Card } from './types'
 import { Illustration } from './components/Illustration'
@@ -57,6 +57,33 @@ export default function App() {
   const [openId, setOpenId] = useState<string | null>(null)
   const [origin, setOrigin] = useState<HTMLElement | null>(null)
   const [suggesting, setSuggesting] = useState(false)
+  const footerEndRef = useRef<HTMLSpanElement>(null)
+  const [atFooterEnd, setAtFooterEnd] = useState(false)
+
+  // The browser owns its bottom toolbar. Offer a transparent edge when the
+  // painting reaches it, and a matching rose tint for browsers that use theme-color.
+  useEffect(() => {
+    const edge = footerEndRef.current
+    if (!edge || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(([entry]) => setAtFooterEnd(entry.isIntersecting), {
+      rootMargin: '0px 0px 64px 0px',
+    })
+    observer.observe(edge)
+    return () => observer.disconnect()
+  }, [])
+
+  const footerAtBrowserEdge = atFooterEnd && !openId && !suggesting
+  useEffect(() => {
+    if (!footerAtBrowserEdge || !window.matchMedia('(pointer: coarse)').matches) return
+    const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    const previousTheme = theme?.content
+    document.documentElement.dataset.footerEdge = 'true'
+    if (theme) theme.content = '#fdeff8'
+    return () => {
+      delete document.documentElement.dataset.footerEdge
+      if (theme && previousTheme !== undefined) theme.content = previousTheme
+    }
+  }, [footerAtBrowserEdge])
 
   const hero = cards.find((c) => c.id === heroId)!
   const visible = useMemo(() => cards.filter((c) => matches(c, query.trim())), [query])
@@ -268,7 +295,9 @@ export default function App() {
             CC BY-NC-SA 4.0
           </a>
         </div>
+        <span ref={footerEndRef} className="footer-end" aria-hidden="true" />
       </footer>
+      {footerAtBrowserEdge && <div className="footer-browser-edge" aria-hidden="true" />}
 
       {open && neighbours && (
         <CardDetail
