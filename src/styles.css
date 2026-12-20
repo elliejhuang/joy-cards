@@ -2863,17 +2863,20 @@ p {
   .footer-divider {
     display: none;
   }
-  /* Phone footer: Buy the books as the same purple pill as the one at the top, then the
-     credits centred under it. Sits closer to the blurb above. */
+  /* Give the books pill its own row and group the two small credits beneath it. */
   .footer-row {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
-    gap: 14px;
+    gap: 0 12px;
     margin-top: -8px;
   }
   .footer-links {
-    display: contents;
+    display: flex;
+    flex: 0 0 100%;
+    justify-content: center;
+    margin-bottom: 18px;
   }
   .footer-nav.footer-buy {
     position: relative;
@@ -2932,6 +2935,11 @@ p {
     line-height: 18px;
     /* 18 + 2 x 13 = 44px: a full-size tap target. */
     padding-block: 13px;
+  }
+  .footer-nav.footer-quiet {
+    margin: 0;
+    padding-inline: 4px;
+    text-align: center;
   }
   .hero-sub {
     font-size: 16px;
