@@ -91,16 +91,28 @@
 }
 
 html {
+  /* Paint the whole document canvas, including Safari's safe areas. The solid
+     fallback matches the top of the gradient instead of showing a pink strip. */
+  background: var(--page-top) linear-gradient(to bottom, var(--page-top), var(--page));
+  min-height: 100%;
   scroll-behavior: smooth;
   /* Keep the scrollbar's lane reserved, so locking the page behind a popup doesn't slide
      everything sideways where scrollbars take up room. */
   scrollbar-gutter: stable;
 }
 
+@media (pointer: coarse) {
+  html {
+    scrollbar-gutter: auto;
+  }
+}
+
 body {
   margin: 0;
-  /* One slow wash over the whole length of the page; subtle enough to feel like air. */
-  background: var(--page) linear-gradient(to bottom, var(--page-top), var(--page));
+  /* The root paints the background; the body always fills the visible viewport,
+     even as mobile browser chrome expands and collapses. */
+  min-height: 100vh;
+  min-height: 100dvh;
   color: var(--ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
@@ -415,7 +427,7 @@ p {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 72px 24px 0;
+  padding: 72px max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
 }
 
 .hero-title {
@@ -807,7 +819,7 @@ p {
 .cards {
   /* Breathing room either side of the grid: 64px each at laptop widths, growing on a big
      monitor. Edge-to-edge tiles read as imposing; a margin makes them friendlier. */
-  width: min(1560px, 100% - 128px);
+  width: min(1560px, 100% - 2 * max(64px, env(safe-area-inset-left), env(safe-area-inset-right)));
   margin: 80px auto 0;
   scroll-margin-top: 32px;
 }
@@ -1001,7 +1013,7 @@ p {
      than below it — the painting is only part-way up to strength behind its top edge,
      which Eugene asked for. The sticker itself is above the mask, so it stays fully
      opaque; what changes is how much sky sits over it. */
-  padding: 104px 24px 72px;
+  padding: 104px max(24px, env(safe-area-inset-right)) max(72px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
   overflow: clip;
   display: flex;
   flex-direction: column;
@@ -1180,7 +1192,7 @@ p {
 
 @media (max-width: 640px) {
   .footer {
-    padding: 72px 20px 48px;
+    padding: 72px max(20px, env(safe-area-inset-right)) max(48px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
     gap: 26px;
   }
   .footer-row {
@@ -1199,7 +1211,7 @@ p {
   z-index: 10;
   display: grid;
   place-items: center;
-  padding: var(--modal-pad);
+  padding: max(var(--modal-pad), env(safe-area-inset-top)) max(var(--modal-pad), env(safe-area-inset-right)) max(var(--modal-pad), env(safe-area-inset-bottom)) max(var(--modal-pad), env(safe-area-inset-left));
 }
 
 .scrim {
@@ -2310,7 +2322,7 @@ p {
     border-radius: 12px;
   }
   .tile-meta {
-    padding: 2px 6px 12px;
+    padding: 2px 6px 8px;
   }
 }
 
@@ -2851,33 +2863,37 @@ p {
   .footer-divider {
     display: none;
   }
-  /* Phone footer: Buy the books as the same purple pill as the one at the top, then the
-     credits centred under it. Sits closer to the blurb above. */
+  /* Give the books pill its own row and group the two small credits beneath it. */
   .footer-row {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
-    gap: 14px;
+    gap: 0 12px;
     margin-top: -8px;
   }
   .footer-links {
-    display: contents;
+    display: flex;
+    flex: 0 0 100%;
+    justify-content: center;
+    margin-bottom: 18px;
   }
-  .footer-buy {
+  .footer-nav.footer-buy {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     border-radius: 999px;
+    margin: 0;
     padding: 12px 22px;
     font-size: 15px;
     font-weight: 600;
     line-height: 20px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
     color: #fff;
     background: #6a26cf;
     box-shadow: 0 1px 2px rgb(74 26 140 / 0.2);
-  }
-  .hero {
-    padding-top: 64px;
   }
   /* A bigger deck: the card is the whole point here. */
   .stack-wrap {
@@ -2889,13 +2905,19 @@ p {
   .hero {
     min-height: 100svh;
     justify-content: center;
-    padding-top: 24px;
-    padding-bottom: 24px;
+    padding-top: max(24px, env(safe-area-inset-top));
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+  .hero-art {
+    padding-top: 10px;
+  }
+  .hero-meta {
+    padding-bottom: 14px;
   }
   .footer {
     /* Room between the last card and the footer, so the two read as separate sections. */
     margin-top: 72px;
-    padding: 72px 28px 40px;
+    padding: 72px max(28px, env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left));
     gap: 24px;
   }
   .footer-sticker {
@@ -2914,6 +2936,11 @@ p {
     /* 18 + 2 x 13 = 44px: a full-size tap target. */
     padding-block: 13px;
   }
+  .footer-nav.footer-quiet {
+    margin: 0;
+    padding-inline: 4px;
+    text-align: center;
+  }
   .hero-sub {
     font-size: 16px;
     line-height: 24px;
@@ -2921,7 +2948,7 @@ p {
   /* The cards are back on a phone: search above, two across, a size up on the titles.
      Suggest stays desktop-only, so its button in the search row is hidden. */
   .cards {
-    width: calc(100% - 40px);
+    width: calc(100% - 2 * max(20px, env(safe-area-inset-left), env(safe-area-inset-right)));
     margin-top: 48px;
   }
   .cards-head .btn-pink {
@@ -2943,12 +2970,10 @@ p {
   .tile-by {
     display: none;
   }
+  /* The normalized SVG canvas already keeps the ink inside its box. Let the
+     drawing use the space above the title at its full size. */
   .tile-art {
-    padding: 8px 14px 2px;
-  }
-  /* Drawings at three quarters of their size, so the title has the room. */
-  .tile-illo {
-    transform: scale(0.75);
+    padding: 4px 10px 2px;
   }
   /* Two across, the tiles alternate pink and purple both ways (see phoneOrder in App). */
   .tile {
@@ -2969,8 +2994,8 @@ p {
      Drag the art band down to put it away (CardDetail); the grab handle says you can. */
   .modal-layer {
     --modal-pad: 0px;
-    --sheet-top: 48px;
-    padding: var(--sheet-top) 0 0;
+    --sheet-top: max(48px, env(safe-area-inset-top));
+    padding: max(var(--sheet-top), env(safe-area-inset-top)) env(safe-area-inset-right) 0 env(safe-area-inset-left);
     place-items: end stretch;
   }
   .detail {
