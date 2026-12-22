@@ -2896,13 +2896,16 @@ p {
     justify-content: center;
     align-items: center;
     gap: 0 12px;
-    margin-top: -8px;
+    /* Round 4: the room over the Buy pill now matches the room under it (~32px each). */
+    margin-top: 6px;
   }
   .footer-links {
     display: flex;
     flex: 0 0 100%;
     justify-content: center;
-    margin-bottom: 18px;
+    /* Round 4 (after merging origin/main 8c58381): the pill's row carries the whole gap to the
+       credits, 27px, so the room under the pill matches the room over it (~32px each). */
+    margin-bottom: 27px;
   }
   .footer-nav.footer-buy {
     position: relative;
@@ -2920,6 +2923,15 @@ p {
     color: #fff;
     background: #6a26cf;
     box-shadow: 0 1px 2px rgb(74 26 140 / 0.2);
+  }
+  /* Round 4c/4d: the top Buy pill is toned down to a light purple with a purple label and no
+     outline (Ellie picked option D of six), so it no longer out-pulls the cards; it was the
+     highest-contrast thing on the page. Opaque: #f0e5f9 is what the 10% purple wash looked like
+     on the page, at 100%. Label 7.7:1. The footer pill stays solid purple. */
+  .hero-actions .btn-glass:not(.btn-glass-solid) {
+    background: #f0e5f9;
+    color: #5a1fb3;
+    box-shadow: none;
   }
   /* A bigger deck: the card is the whole point here. */
   .stack-wrap {
@@ -2941,9 +2953,10 @@ p {
     padding-bottom: 14px;
   }
   .footer {
-    /* Room between the last card and the footer, so the two read as separate sections. */
-    margin-top: 72px;
-    padding: 72px max(28px, env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left));
+    /* Room between the last card and the footer, so the two read as separate sections.
+       Round 4: trimmed from ~140px to ~92px; Eugene felt the old gap was more than needed. */
+    margin-top: 48px;
+    padding: 48px max(28px, env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(28px, env(safe-area-inset-left));
     gap: 24px;
   }
   .footer-sticker {
@@ -2966,10 +2979,14 @@ p {
      margin that grows a link's tap target. That margin pulled the pill up into the blurb and
      down over the credit line, and left it only 44px tall. Here it gets its own air: more
      padding above and below the label, and no pull on its neighbours. */
+  /* Round 4d: the same box as the top Buy pill (Ellie preferred its proportions): 12px 22px
+     padding and the same 15px label, so the two pills are the same size in different colours. */
   .footer-nav.footer-buy {
-    /* 48px tall: Material's touch-target size, one step over Apple's 44. */
-    padding: 15px 22px;
-    margin: 0 0 14px;
+    padding: 12px 22px;
+    font-size: 15px;
+    line-height: 20px;
+    letter-spacing: -0.01em;
+    margin: 0;
   }
   /* The two credits read as one small group, close together. Their tap targets are 26px (over
      WCAG 2.5.8's 24px), the trade for sitting this close. */
@@ -3030,6 +3047,17 @@ p {
      On a phone it's a bottom sheet: it rises from the bottom edge and sits flush with the
      sides and bottom, rounded on top only, with a gap above so the dimmed page still shows.
      Drag the art band down to put it away (CardDetail); the grab handle says you can. */
+}
+
+/* Round 4e: on a phone held upright, the drawings sit at 0.911x of the full size above
+   (Ellie picked the "38% of card width" mockup at 390px). The box shrinks, not a transform:
+   mask-size: contain keeps each drawing centred and scales it by exactly this much. Sideways
+   phones keep their own size (round 4c). */
+@media (max-width: 560px) and (not ((pointer: coarse) and (orientation: landscape) and (max-height: 500px))) {
+  .tile-illo {
+    width: 91.1%;
+    height: 91.1%;
+  }
 }
 
 /* The bottom sheet is for a phone held upright. Turned sideways, a card opens as the
@@ -3331,6 +3359,17 @@ p {
   }
   .tile {
     order: var(--do, 0);
+  }
+  /* Round 4c: on a sideways phone the drawings are 5% smaller than the phone size (Ellie tried
+     1.1x in round 4b, then picked 0.95x): 3px more air above and below the drawing than the
+     phone's 4px/2px, which takes ~6px off a ~122px drawing. They are drawn from the thickened
+     copies in /illustrations-bold, whose lines are ~10% heavier (scripts/bold-illustrations.mjs). */
+  .tile-art {
+    padding: 7px 10px 5px;
+  }
+  .tile-illo {
+    -webkit-mask-image: var(--illo-bold) !important;
+    mask-image: var(--illo-bold) !important;
   }
   .footer {
     padding-inline: var(--edge);

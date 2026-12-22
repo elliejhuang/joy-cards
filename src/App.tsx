@@ -45,11 +45,12 @@ for (let i = 0; i < Math.max(...[...byVol.values()].map((l) => l.length)); i++)
 // so only the two-volume deck needs the swap.
 const phoneOrder = (i: number) => (volumes.length === 2 && Math.floor(i / 2) % 2 ? (i % 2 === 0 ? i + 1 : i - 1) : i)
 // The three-across desktop grid would make each column one colour with three volumes (1, 2, 3
-// per row), so each row is shifted one place along from the last. Other cases need nothing.
+// per row), so each row is shifted one place to the right of the last: the colours cascade
+// down to the right, as they do in the two-across grid (Eugene, round 4). Other cases need nothing.
 const deskOrder = (i: number) => {
   if (volumes.length !== 3) return i
   const row = Math.floor(i / 3)
-  return row * 3 + ((((i % 3) - row) % 3) + 3) % 3
+  return row * 3 + (((i % 3) + row) % 3)
 }
 
 function matches(c: Card, q: string) {

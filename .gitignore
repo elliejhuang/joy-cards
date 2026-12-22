@@ -8,3 +8,10 @@ dist
 # served and committed — these are kept locally as the conversion source.
 local-fonts/
 dist-vol3
+dist-r4
+dist-r4-vol3
+dist-r4b
+public/illustrations-bold
+dist-r4c
+dist-r4d
+dist-r4e

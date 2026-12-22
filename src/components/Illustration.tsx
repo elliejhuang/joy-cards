@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
 /**
  * The source illustrations are single-colour black SVGs. Using them as a CSS mask
@@ -31,11 +31,14 @@ export function Illustration({ src, className = '', lazy = false }: { src: strin
   }, [near])
 
   const mask = near ? `url("${src}")` : undefined
+  // The same drawing with ~10% heavier lines, for layouts that ask for it in CSS via
+  // var(--illo-bold) (the sideways-phone tiles). Generated at build time.
+  const bold = near ? `url("${src.replace('/illustrations/', '/illustrations-bold/')}")` : undefined
   return (
     <span
       ref={ref}
       className={`illo ${className}`}
-      style={{ maskImage: mask, WebkitMaskImage: mask }}
+      style={{ maskImage: mask, WebkitMaskImage: mask, '--illo-bold': bold } as CSSProperties}
       aria-hidden="true"
     />
   )
