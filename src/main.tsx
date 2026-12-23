@@ -13,3 +13,12 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// Dev-only: ?buy=ref|a|b|c|d previews a phone layout for Shuffle + Buy (see dev/buyOptions.css).
+if (import.meta.env.DEV) {
+  const buy = new URLSearchParams(location.search).get('buy')
+  if (buy) {
+    document.documentElement.dataset.buy = buy
+    import('./dev/buyOptions.css')
+  }
+}

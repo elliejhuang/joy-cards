@@ -1,0 +1,97 @@
+/* Dev-only: layouts for Shuffle + "Buy the books" on an upright phone, to compare.
+   Open the dev server with ?buy=ref, a, b, c or d (see main.tsx). No param = the site as is.
+   Not part of the production build. */
+@media (max-width: 560px) and (not ((pointer: coarse) and (orientation: landscape) and (max-height: 500px))) {
+  /* ref, a, b, c: Buy moves below the deck, after Shuffle. */
+  html:is([data-buy='ref'], [data-buy='a'], [data-buy='b'], [data-buy='c']) .hero-actions {
+    order: 1;
+  }
+  html[data-buy='ref'] .hero-actions {
+    margin-top: 36px;
+  }
+
+  /* a-d: Shuffle steps down a size (still a 44px target) and sits closer to the deck. */
+  html:is([data-buy='a'], [data-buy='b'], [data-buy='c'], [data-buy='d']) .shuffle {
+    margin-top: 36px;
+    padding: 12px 21px 12px 17px;
+    font-size: 15px;
+    line-height: 20px;
+  }
+  html:is([data-buy='a'], [data-buy='b'], [data-buy='c'], [data-buy='d']) .shuffle svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* b, c, d: Buy is a text link, not a pill. */
+  html:is([data-buy='b'], [data-buy='c'], [data-buy='d']) .hero-actions .btn-glass:not(.btn-glass-solid) {
+    min-height: 0;
+    padding: 12px 8px;
+    border-radius: 8px;
+    background: none;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    text-decoration-color: rgb(90 31 179 / 0.4);
+  }
+  html:is([data-buy='b'], [data-buy='c'], [data-buy='d']) .hero-actions .btn-glass::before,
+  html:is([data-buy='b'], [data-buy='c'], [data-buy='d']) .hero-actions .btn-glass::after {
+    display: none;
+  }
+
+  /* a: two pills, but Buy is clearly the smaller one. The link's box stays 44px tall; the
+     visible pill is the inset background. */
+  html[data-buy='a'] .hero-actions {
+    margin-top: 12px;
+  }
+  html[data-buy='a'] .hero-actions .btn-glass:not(.btn-glass-solid) {
+    min-height: 44px;
+    padding: 12px;
+    border: solid transparent;
+    border-width: 6px 0;
+    background-clip: padding-box;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 8px;
+  }
+
+  /* b: a quiet link under Shuffle. */
+  html[data-buy='b'] .hero-actions {
+    margin-top: 12px;
+  }
+
+  /* c and d put two things on one line, so the hero becomes a wrapping row. */
+  html:is([data-buy='c'], [data-buy='d']) .hero {
+    flex-flow: row wrap;
+    align-content: center;
+  }
+  html:is([data-buy='c'], [data-buy='d']) :is(.hero-title, .hero-sub) {
+    flex: 0 0 100%;
+  }
+  /* c: Shuffle and the link side by side. */
+  html[data-buy='c'] .hero-editor {
+    flex: 0 0 100%;
+  }
+  html[data-buy='c'] .hero-actions {
+    margin: 36px 0 0 12px;
+  }
+
+  /* d: Buy joins the byline; Shuffle is alone under the deck. */
+  html[data-buy='d'] :is(.hero-editor, .hero-actions .btn-glass:not(.btn-glass-solid)) {
+    font-size: min(15px, 3.85vw);
+    line-height: 20px;
+  }
+  html[data-buy='d'] .hero-editor {
+    margin-top: 14px;
+  }
+  html[data-buy='d'] .hero-actions {
+    margin: 2px 0 -12px 9px;
+  }
+  html[data-buy='d'] .hero-actions .btn-glass:not(.btn-glass-solid) {
+    padding-inline: 9px 0;
+    background: linear-gradient(rgb(76 55 112 / 0.3) 0 0) left center / 1px 14px no-repeat;
+    border-radius: 0;
+  }
+}
