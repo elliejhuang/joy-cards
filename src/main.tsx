@@ -14,7 +14,7 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-// Dev-only: ?buy=ref|a|b|c|d previews a phone layout for Shuffle + Buy (see dev/buyOptions.css).
+// Dev-only: ?buy=b|d previews a phone layout for Shuffle + Buy (see dev/buyOptions.css).
 if (import.meta.env.DEV) {
   const buy = new URLSearchParams(location.search).get('buy')
   if (buy) {
