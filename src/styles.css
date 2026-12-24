@@ -2876,14 +2876,14 @@ p {
    Suggest are desktop-only. Hidden with CSS rather than removed, so resizing a window
    never loses anything. */
 @media (max-width: 560px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
-  .scroll-cue,
   .desk-only,
   .footer-ask {
     display: none;
   }
-  /* Buy the books stays on a phone; the PDF download stays desktop-only. */
-  .hero-actions .pdf-menu,
-  .hero-actions .btn-glass-solid,
+  /* Round 5: no buttons up top on a phone (Eugene). Buy the books is in the footer only, and
+     "Browse the cards" shows instead, so people know to scroll. The PDF download stays
+     desktop-only. */
+  .hero-actions,
   .footer-links .pdf-menu,
   .footer-links .btn-glass-solid,
   .footer-divider {
@@ -2924,22 +2924,20 @@ p {
     background: #6a26cf;
     box-shadow: 0 1px 2px rgb(74 26 140 / 0.2);
   }
-  /* Round 4c/4d: the top Buy pill is toned down to a light purple with a purple label and no
-     outline (Ellie picked option D of six), so it no longer out-pulls the cards; it was the
-     highest-contrast thing on the page. Opaque: #f0e5f9 is what the 10% purple wash looked like
-     on the page, at 100%. Label 7.7:1. The footer pill stays solid purple. */
-  .hero-actions .btn-glass:not(.btn-glass-solid) {
-    background: #f0e5f9;
-    color: #5a1fb3;
-    box-shadow: none;
+  /* A full-size tap target: 20 + 2 x 12 = 44px. On a short screen (an iPhone SE with Safari's
+     toolbars up is ~553px) this gap and the two around the deck close up, so the cue is still
+     in view without scrolling. */
+  .scroll-cue {
+    margin-top: clamp(12px, calc(100svh - 576px), 24px);
+    padding: 12px 16px;
   }
   /* A bigger deck: the card is the whole point here. */
   .stack-wrap {
     width: 100%;
-    margin-top: 40px;
+    margin-top: clamp(24px, calc(100svh - 560px), 40px);
   }
-  /* The landing page is exactly one screen (title, deck, Shuffle); the footer waits just
-     below it, there for anyone who scrolls. */
+  /* The landing page is exactly one screen (title, deck, Shuffle, Browse the cards); the
+     cards wait just below it. */
   .hero {
     min-height: 100svh;
     justify-content: center;
@@ -2979,8 +2977,7 @@ p {
      margin that grows a link's tap target. That margin pulled the pill up into the blurb and
      down over the credit line, and left it only 44px tall. Here it gets its own air: more
      padding above and below the label, and no pull on its neighbours. */
-  /* Round 4d: the same box as the top Buy pill (Ellie preferred its proportions): 12px 22px
-     padding and the same 15px label, so the two pills are the same size in different colours. */
+  /* Round 4d: 12px 22px padding and a 15px label (Ellie preferred these proportions). */
   .footer-nav.footer-buy {
     padding: 12px 22px;
     font-size: 15px;
@@ -3036,7 +3033,7 @@ p {
   }
   /* The one control on the page: a comfortable thumb target. */
   .shuffle {
-    margin-top: 40px;
+    margin-top: clamp(28px, calc(100svh - 560px), 40px);
     padding: 12px 27px 12px 22px;
     font-size: 17px;
   }
@@ -3298,11 +3295,12 @@ p {
   :root {
     --edge: max(32px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   }
-  /* Landing: the text group (title, subtitle, editor, then the button under them) on the left,
-     the deck and Shuffle on the right, all in one screen. */
+  /* Landing: the text group (title, subtitle, editor) on the left, the deck and
+     Shuffle on the right, and Browse the cards centred under both, all in one screen. */
   .hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
     align-items: center;
     column-gap: 40px;
     min-height: 100svh;
@@ -3328,8 +3326,10 @@ p {
   .hero-editor {
     margin: 6px 0 0;
   }
-  .hero-actions {
-    margin-top: 20px;
+  .scroll-cue {
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin-top: 0;
   }
   .hero-deck > .stack-wrap {
     margin-top: 0;
