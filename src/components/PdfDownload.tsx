@@ -5,9 +5,9 @@ import { useEffect, useRef, useState } from 'react'
  *
  * Each volume is a file in public/ with its `url` here. A volume without a `url` still shows
  * in the menu but does nothing when clicked (an href to a missing file would download a
- * broken "PDF"). Volume 3 and an "All volumes" line go in the same way when they exist.
+ * broken "PDF"). An "All volumes" line goes in the same way if it ever exists.
  *
- * Both files are Eugene's "download version" PDFs (20 pages each). Volume 1 is also
+ * All three files are Eugene's "download version" PDFs (20 pages each). Volume 1 is also
  * open-access on Dartmouth Digital Commons (digitalcommons.dartmouth.edu/facoa/4352).
  *
  * With a single entry the control is a plain download link; with two or more it is the
@@ -18,6 +18,7 @@ export type Pdf = { label: string; vol: number; url?: string }
 export const PDFS: Pdf[] = [
   { label: 'Volume 1', vol: 1, url: '/the-little-book-of-joy-vol-1.pdf' },
   { label: 'Volume 2', vol: 2, url: '/the-little-book-of-joy-vol-2.pdf' },
+  { label: 'Volume 3', vol: 3, url: '/the-little-book-of-joy-vol-3.pdf' },
 ]
 
 /** Arrow dropping into a tray: the download mark. */
@@ -48,7 +49,7 @@ type Props = {
  *
  * One PDF: an ordinary link. Several: a button that opens a short list on click (touch and
  * keyboard) or on hover (mouse), with a tinted dot per volume so the list matches the
- * pink / purple decks. Escape or a click elsewhere closes it.
+ * pink / purple / teal decks. Escape or a click elsewhere closes it.
  */
 export function PdfDownload({ className, label, up }: Props) {
   const [open, setOpen] = useState(false)

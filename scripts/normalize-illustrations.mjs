@@ -37,7 +37,7 @@ for (const [f, b] of boxes) {
     .replace(/<svg([^>]*?)\swidth="[^"]*"/, `<svg$1 width="${W.toFixed(2)}"`)
     .replace(/\sheight="[^"]*"(?=[^>]*viewBox)/, ` height="${H.toFixed(2)}"`)
     .replace(/\sviewBox="[^"]*"/, ` viewBox="${vb}"`)
-  if (out === src) throw new Error(`no viewBox found in ${f}`)
-  writeFileSync(f, out)
+  if (!/\sviewBox="/.test(src)) throw new Error(`no viewBox found in ${f}`)
+  if (out !== src) writeFileSync(f, out) // already normalized: nothing to write
 }
 console.log(`normalized ${files.length} illustrations to a ${W.toFixed(1)} x ${H.toFixed(1)} canvas`)

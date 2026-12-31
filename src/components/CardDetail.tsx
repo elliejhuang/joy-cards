@@ -123,7 +123,7 @@ function SectionTabs({ card, peek = false }: { card: Card; peek?: boolean }) {
             className="section-tab"
             onClick={() => setTab(s.id)}
           >
-            {s.label}
+            {s.id === 'instructions' ? (card.instructionsLabel ?? s.label) : s.label}
           </button>
         ))}
         <span className="section-tabs-line" aria-hidden="true" />
@@ -181,7 +181,7 @@ function CardFace({ card, peek = false, innerRef }: { card: Card; peek?: boolean
         <ScrollArea className="detail-cols" resetKey={card.id}>
           <div className="detail-col detail-col-main">
             {card.instructions.length > 0 && (
-              <Section title="Instructions">
+              <Section title={card.instructionsLabel ?? 'Instructions'}>
                 {card.instructions.map((p, i) => (
                   <p key={i}>{linkify(p)}</p>
                 ))}

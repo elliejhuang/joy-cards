@@ -9,7 +9,7 @@ import type { ReactNode } from 'react'
  * "Dr.Smith" into links. Add an ending here if a card ever uses one that is missing.
  */
 const URL_RE =
-  /(?:https?:\/\/|www\.)[^\s<>“”"]+|\b(?:[a-z0-9-]+\.)+(?:com|org|net|edu|gov|io|ly|co|us|app|me|tv|fm)\b(?:\/[^\s<>“”"]*)?/gi
+  /(?:https?:\/\/|www\.)[^\s<>“”"—–]+|\b(?:[a-z0-9-]+\.)+(?:com|org|net|edu|gov|io|ly|co|us|app|me|tv|fm)\b(?:\/[^\s<>“”"—–]*)?/gi
 
 /** Sentence punctuation that belongs to the prose, not the address ("…tracy!"). */
 const TRAILING = /[.,;:!?)\]'’”]+$/

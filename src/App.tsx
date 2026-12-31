@@ -8,28 +8,24 @@ import { HeroDeck } from './components/HeroDeck'
 import { PdfDownload } from './components/PdfDownload'
 import { worstCase } from './dev/worstCase'
 import { DataToggle } from './dev/DataToggle'
-import { dummyVol3 } from './dev/dummyVol3'
 
 // Markbot (github.com/elliejhuang/markbot) — dev-only review overlay. It self-mounts on
 // load; the dynamic import sits behind DEV so Rollup emits no chunk for it in production,
 // and it skips itself inside frames so its own breakpoint previews never nest.
 if (import.meta.env.DEV && window.top === window) import('./dev/markbot.js' as string)
 
-// Where to buy the printed books. Still North lists by search, so Volume 3 will
-// appear on this same page automatically once it's stocked.
+// Where to buy the printed books. Still North lists by search, so a new volume
+// appears on this same page automatically once it's stocked.
 const BUY_URL = 'https://stillnorthbooks.com/search/local_books?q=little%20book%20of%20joy'
 
-// One library: interleave the volumes (1, 2, 1, 2…) so the grid alternates pink and
-// purple. Numbering stays *within* each volume, so adding Volume 3 later just slots
-// a third colour into the rotation without renumbering anything.
+// One library: interleave the volumes (1, 2, 3, 1, 2, 3…) so the grid rotates pink,
+// purple and teal. Numbering stays *within* each volume, so a new volume slots its
+// colour into the rotation without renumbering anything.
 // break-ui: ?data=worst swaps in realistic worst-case cards. Dev only; dropped from production.
 const WORST = import.meta.env.DEV && new URLSearchParams(location.search).get('data') === 'worst'
-// Placeholder Volume 3 (teal), only when the build asks for it (see dev/dummyVol3.ts).
-const DUMMY3 =
-  import.meta.env.VITE_DUMMY_VOL3 === '1' || (import.meta.env.DEV && new URLSearchParams(location.search).get('vol3') === '1')
 const baseCards = WORST ? worstCase(rawCards as Card[]) : (rawCards as Card[])
 const byVol = new Map<number, Card[]>()
-for (const c of DUMMY3 ? [...baseCards, ...dummyVol3(rawCards as Card[])] : baseCards) byVol.set(c.vol, [...(byVol.get(c.vol) ?? []), c])
+for (const c of baseCards) byVol.set(c.vol, [...(byVol.get(c.vol) ?? []), c])
 const volumes = [...byVol.keys()].sort()
 const cards: Card[] = []
 for (let i = 0; i < Math.max(...[...byVol.values()].map((l) => l.length)); i++)
