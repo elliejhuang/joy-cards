@@ -1450,5 +1450,746 @@
    "Put up the stickies on a wall, to keep as a visible reminder of what everyone’s bravest selves look like."
   ],
   "image": "/illustrations/vol2/wild-hair-dos.svg"
+ },
+ {
+  "id": "v3-add-a-reveal",
+  "vol": 3,
+  "no": 1,
+  "title": "Add a Reveal",
+  "author": "Scott Doorley",
+  "instructions": [
+   "This tactic can be used for anything from handing out an assignment to running an activity or giving feedback.",
+   "Whenever you want a moment to stand out, add a “reveal”—instead of just handing out an assignment, syllabus, or content, wrap it, put it in an envelope, or put it face down and tell your students not to flip it over until you give your cue.",
+   "This can turn a fairly banal experience of receiving something like a sheet of paper into a delightful and suspenseful moment of anticipation and excitement.",
+   "(The science behind this: when we experience a moment of reveal after a moment of anticipation, we get a boost of dopamine, the same joyful neurotransmitter linked to “aha!” moments.)"
+  ],
+  "benefits": [
+   "Everything is better with a reveal: that’s why we wrap presents! If you put things under a little veil of mystery, people will perk up and it will feel just a bit more special!"
+  ],
+  "tips": [
+   "There are many ways to do this: cards in envelopes, stuff in boxes, wrapping paper, things taped under chairs or desks, just putting things face down, etc. It doesn’t have to be too fancy or laborious!"
+  ],
+  "image": "/illustrations/vol3/add-a-reveal.svg"
+ },
+ {
+  "id": "v3-cards-for-course-supporters",
+  "vol": 3,
+  "no": 2,
+  "title": "Cards for Course Supporters",
+  "author": "Rafe Steinhauer",
+  "instructions": [
+   "Make a list of people who supported the course, such as TAs, guests, panelists, and academic support personnel. Prepare one slide reminding students how each person supported the course.",
+   "Get one sheet of cardstock for each person on the list, and write their name on the top. Spread the cards out at different tables all around the classroom, and put a handful of colorful markers next to each.",
+   "Remind students how each person helped their course experience (using the slide). Have students walk around the room and write short “thank you” messages.",
+   "Collect and mail them!"
+  ],
+  "benefits": [
+   "Supporters of the course receive heartfelt thanks, students experience gratitude near term’s end, and recalling guest speakers and other meaningful moments prompts some metacognition."
+  ],
+  "tips": [
+   "Do this during the final or penultimate class session, and budget 15 minutes.",
+   "Write your own personalized “thank you” note on a greeting card and include it with the students’ cards when mailing."
+  ],
+  "image": "/illustrations/vol3/cards-for-course-supporters.svg"
+ },
+ {
+  "id": "v3-class-photo",
+  "vol": 3,
+  "no": 3,
+  "title": "Class Photo",
+  "author": "Eugene Korsunskiy",
+  "instructions": [
+   "On the penultimate day of class, take a class photo. Make sure you’re in it! (Tripod, timer.)",
+   "Get them printed at a local print shop or at one of those 1-hour photo stations at a pharmacy. The 4x6” size works great. Print one per student, plus one for yourself (and a couple extras just in case).",
+   "Write a message like “[Student’s name], thank you for being in this class! -Eugene” on the back of each photo. Get 4x6” envelopes (bonus if they’re a fun color), and stuff the photos into them. Label the envelopes with each student’s name.",
+   "On the last day of class, hand these out to your students. With the last 10 minutes of class, invite everyone to sign each other’s photo (and yours!), yearbook-style. (Ultra Fine Point Sharpies work great on the back of photo paper). Hugs ensue!"
+  ],
+  "benefits": [
+   "The “peak-end rule” says that the last part of an experience makes an outsized impression in our memory. This activity lets students remember your class by the warm and fuzzy vibes of this final moment.",
+   "This also creates a wonderful memento for you! I’ve got photos of all the classes I’ve ever taught up on my wall, and they bring me great joy."
+  ],
+  "tips": [
+   "If anyone is absent on photo day, consider Photoshopping them in, so no one is excluded."
+  ],
+  "image": "/illustrations/vol3/class-photo.svg"
+ },
+ {
+  "id": "v3-deadline-extension-tokens",
+  "vol": 3,
+  "no": 4,
+  "title": "Deadline Extension Tokens",
+  "author": "Tim Tregubov",
+  "instructions": [
+   "Instead of late days, every student in my classes starts the term with a pool of tokens 🟡 to spend on extra hours past assignment deadlines. I give them 2–4 days’ worth of tokens at the start.",
+   "I charge 2 tokens for each hour past the deadline, and students spend these right on the assignment page whenever they want (no emailing the professor required). If they change their mind, they can get a refund and move the tokens to a different assignment. I also let them earn more tokens by doing extra-credit assignments, so a student who went above and beyond in week 3 has a cushion in week 8.",
+   "(If you’d like a platform that handles this for you, along with other joyful interactions, check out classmoji.io.)"
+  ],
+  "benefits": [
+   "Students learn to budget their time and manage their bandwidth, feeling more agency over how they work. And I rarely have to field any “may I be excused” emails anymore. Joy all around."
+  ],
+  "tips": [
+   "This pairs well with a policy that docks 1% for each hour an assignment is late, so finishing at 2:00 a.m. doesn’t incur a whole day’s penalty.",
+   "Show students their token balance somewhere they can easily see it."
+  ],
+  "image": "/illustrations/vol3/deadline-extension-tokens.svg"
+ },
+ {
+  "id": "v3-dress-to-decompress",
+  "vol": 3,
+  "no": 5,
+  "title": "Dress to Decompress",
+  "author": "Charlotte Peng",
+  "instructions": [
+   "On a specific day, instruct students to come to class dressed in a unique outfit that represents how they feel or who they see themselves as. (This can be a fictional character, an expression of their values, a historical figure, or just themselves in a whimsical outfit.) And you can join, as well!",
+   "In class, give students the opportunity to discuss why they chose the outfit and what it says about them."
+  ],
+  "benefits": [
+   "Having permission to dress in a way that expresses oneself is both freeing and amusing. By sharing this with others, students can start learning more about each other and begin to do so in and out of class."
+  ],
+  "tips": [
+   "Variation: consider silly hats or other accessories, rather than full outfits.",
+   "Consider choosing the day intentionally: this can add much-needed levity to a presentation day or exam day."
+  ],
+  "image": "/illustrations/vol3/dress-to-decompress.svg"
+ },
+ {
+  "id": "v3-emoji-grading",
+  "vol": 3,
+  "no": 6,
+  "title": "Emoji Grading 👍",
+  "author": "Tim Tregubov",
+  "instructions": [
+   "Swap out number grades on assignments for a small set of emoji: 🔥, 👍, 👀, 👎 and 😢. You can map them internally to something like 100%, 90%, 80%, 60%, and 0%, but the whole point is to not show the numbers.",
+   "A solid, did-the-assignment submission gets a 👍. To show true mastery (🔥), one must go above and beyond the expectations.",
+   "When grading, you or your TAs can assign an emoji instead of agonizing over 93.4% vs 94.1%, and then add real constructive feedback. Students will then actually end up reading the feedback, instead of fixating on a number.",
+   "(If you’d like a platform that handles this for you, along with other joyful interactions, check out classmoji.io.)"
+  ],
+  "benefits": [
+   "This makes grading faster and less fraught: a 👍 lands way better than a 93.4%. It takes away the stress of number grades and is more intuitive (and just the right amount of silly). My students have loved this, and it has made giving feedback fun again."
+  ],
+  "tips": [
+   "You can choose your own set of emoji, but stick to 5ish, and give each one a short description so everyone knows what it means. Always pair it with constructive feedback."
+  ],
+  "image": "/illustrations/vol3/emoji-grading.svg"
+ },
+ {
+  "id": "v3-the-favorite-candy-surprise",
+  "vol": 3,
+  "no": 7,
+  "title": "The Favorite Candy Surprise",
+  "author": "LB White",
+  "instructions": [
+   "During one of your first classes together, invite everyone to introduce themselves and answer one extra question: “What’s your favorite candy?” As students share, jot down their favorite candy next to their name on your roster. This doubles as a name-learning tool, which is a win all by itself!",
+   "Gather the goods. Use your list to go shopping and buy each student’s candy. Don’t stress about a perfect match for everyone. A near-match or a mix of favorites works, too.",
+   "Wait for the right moment. Hold on to this surprise until later in the course, ideally during a stressful stretch or after a tough assignment or exam.",
+   "Hand out the treats as a surprise gift! Even better, invite the class to eat slowly together and take a pause to savor the flavors. Mmmmmm!"
+  ],
+  "benefits": [
+   "The candy question feels light and low-stakes, but lets people share a small piece of themselves. When you bring back their favorites weeks later, they feel seen, valued, and remembered.",
+   "This also lets you build trust and show students through action, not words, that you pay attention to them."
+  ],
+  "tips": [
+   "You can swap candy for other snacks, or even non-food items like songs or stickers of cartoon characters."
+  ],
+  "image": "/illustrations/vol3/the-favorite-candy-surprise.svg"
+ },
+ {
+  "id": "v3-favorite-snack-exchange",
+  "vol": 3,
+  "no": 8,
+  "title": "Favorite Snack Exchange",
+  "author": "Katie Krummeck",
+  "instructions": [
+   "Ask students to choose a favorite packaged snack or drink to bring to class for a White Elephant-style exchange. Bonus if this snack represents their culture, family, or where they are from.",
+   "Ask the students to put all the snacks on a table. Make slips of paper numbered 1 through however many people there are in the class.",
+   "Have students draw a number. This is the order in which they will get to choose a snack from the pile. Just like in White Elephant, the next person can choose to “steal” a previously-chosen snack. If a snack is “stolen,” the person who is now snackless gets to select from the pile again. A snack can only be “stolen” twice before it’s out of play.",
+   "Once the snack selection is over, have people find the person who brought the snack they ended up with, to learn why it is their favorite."
+  ],
+  "benefits": [
+   "This is a great way of team-building and bonding while getting to know each other in a new light, and of course eating delicious snacks!"
+  ],
+  "tips": [
+   "Bring a few extra of your own favorite snacks to ensure everyone can play, even if a couple of students forgot to bring one."
+  ],
+  "image": "/illustrations/vol3/favorite-snack-exchange.svg"
+ },
+ {
+  "id": "v3-five-second-animals",
+  "vol": 3,
+  "no": 9,
+  "title": "Five-Second Animals",
+  "author": "Sarah Cohen",
+  "instructions": [
+   "Make sure all participants have a pen, pencil, or marker, and a few Post-Its or pieces of paper.",
+   "To start, choose one person to call out the name of an animal. (For instance, they might say “lion!”) The group then has five seconds to individually draw their best rendition of a lion.",
+   "As they’re drawing, the person who called out the animal counts down aloud “5, 4, 3, 2, 1!” After those five seconds, the group puts their pens down and shows their drawings.",
+   "As you can imagine, the drawings are messy and giggle-inducing. The person who called out the animal chooses their favorite drawing. The person whose drawing is chosen selects the next animal and calls it out. Repeat the process as many times as you’d like!"
+  ],
+  "benefits": [
+   "This is a great game to help people get comfortable thinking quickly, taking risks, and not judging themselves. It also provides some good laughs!"
+  ],
+  "tips": [
+   "Only having five seconds is key.",
+   "For variation, you can try a “Five-Second Vegetable,” or another category you make up.",
+   "This game can also work well on Zoom. It can be played with or without points, depending on the tone you’re going for."
+  ],
+  "image": "/illustrations/vol3/five-second-animals.svg"
+ },
+ {
+  "id": "v3-form-teams-like-a-cooking-show",
+  "vol": 3,
+  "no": 10,
+  "title": "Form Teams Like a Cooking Show",
+  "author": "Lorie Loeb",
+  "instructions": [
+   "Why agonize over team assignments when you can borrow a trick from cooking competitions like Top Chef and let the luck of the draw decide?",
+   "Method One: Paint Stirrers (like drawing knives on Top Chef). Get one large paint stirrer per student and write a team number on each. For example, with 24 students in 6 teams, you’d mark four sticks with a 1, four with a 2, and so on. Stand them number-side down in a jar or bucket. Each student pulls a stick, and the hunt for teammates begins!",
+   "Method Two: Giant Playing Cards (like choosing aprons on Top Chef). This one is perfect for teams of four. Pull only the cards you need from a deck of giant playing cards. For 24 students in 6 teams, use Ace through Six in all four suits. Each student draws a card and then looks for the classmates holding the same number."
+  ],
+  "benefits": [
+   "Leaving it to chance takes the stress out of forming teams for everyone. Students don’t have to scramble to pick partners. Teachers don’t have to spend time balancing teams or defending their choices. The luck of the draw is fairer and way more fun."
+  ],
+  "tips": [
+   "Colored lollipops or bouncy balls can work here as well.",
+   "Method Two has a bonus! In addition to card numbers, you can use suits to add a twist to the team assignments."
+  ],
+  "image": "/illustrations/vol3/form-teams-like-a-cooking-show.svg"
+ },
+ {
+  "id": "v3-hippopotamus",
+  "vol": 3,
+  "no": 11,
+  "title": "Hippopotamus",
+  "author": "Eugene Korsunskiy",
+  "instructions": [
+   "Pick a fun random word at the beginning of a meeting or class session. See how many times everyone in the meeting can casually (or not so casually?) sneak it into the conversation.",
+   "This is inspired by a Zoom meeting I had with a few colleagues* right after Zoom launched its AI summary feature. We chose the word “hippopotamus” and tried to see if we could fool Zoom into thinking that the meeting was about hippopotamuses.",
+   "(We had so much fun with this that we forgot to go back and check the AI-generated meeting summary.)",
+   "*Hat tip to Elli, Vicki, and Barbara for the most hippopotamus discussion ever."
+  ],
+  "benefits": [
+   "This is an extremely easy way to add an unreasonable amount of fun and giggles into any meeting."
+  ],
+  "tips": [
+   "Choose a new word each time.",
+   "Invite your students to suggest the word.",
+   "Consider awarding points or prizes for the funniest, most unexpected, or cleverest incorporation of the word into the conversation."
+  ],
+  "image": "/illustrations/vol3/hippopotamus.svg"
+ },
+ {
+  "id": "v3-joy-creatures",
+  "vol": 3,
+  "no": 12,
+  "title": "Joy Creatures",
+  "author": "Cambey Mikush",
+  "instructions": [
+   "For this activity, you’ll need air-dry clay (the more colors, the better) and googly eyes.",
+   "As a warm-up activity or break in class, invite your students to sculpt tiny joy creatures. These can resemble real animals, fictional beings, or even just little blobs with eyes. The smaller, the better!",
+   "Ask students to bring them to a shared space in the classroom (such as a table at the front of the room) once they’re finished.",
+   "After they dry, let the students bring them home or hide them around your building as joyful reminders to pay attention to the small things."
+  ],
+  "benefits": [
+   "This activity boosts energy and creativity. It also gives students a quick opportunity to use their hands and to celebrate others. And hiding the little creatures around your building cultivates joy even beyond the classroom!"
+  ],
+  "tips": [
+   "Time constraints are helpful here (5 minutes!) to practice bias towards action. This could also be paired with a mindfulness exercise to help students engage more intentionally with the activity."
+  ],
+  "image": "/illustrations/vol3/joy-creatures.svg"
+ },
+ {
+  "id": "v3-kvetch-a-sketch",
+  "vol": 3,
+  "no": 13,
+  "title": "Kvetch-a-Sketch",
+  "author": "Tyler Fox and Rafe Steinhauer",
+  "instructions": [
+   "Ensure that everyone has something to draw on and something to draw with (pen or pencil and paper or sticky notes; nothing fancy).",
+   "Divide participants into small groups.",
+   "Choose a topic of shared burden, dislike, or annoyance that people can commiserate about (e.g., grading, midterms, or budgets).",
+   "Give the prompt: “Think of a negative experience you recently had with [topic] or something that irritates you about [topic] and quickly sketch it.”",
+   "Set a timer for a very short amount of time for sketching (just 2 or 3 minutes).",
+   "Once time is up, have everyone share their Kvetch-a-Sketch with their small group. End with a plenary debrief in which small groups share highlights."
+  ],
+  "benefits": [
+   "Griping about potentially burdensome topics in this fun way can bring some much-needed levity to onerous subject matter, and help people feel less anxious about it. Doing this in community can build camaraderie.",
+   "This is also a great way for you to learn about specific pain points that people have about a given topic."
+  ],
+  "tips": [
+   "This is quite flexible and can easily move beyond kvetching. (“Draw-a-Hurrah”?)"
+  ],
+  "image": "/illustrations/vol3/kvetch-a-sketch.svg"
+ },
+ {
+  "id": "v3-the-limerick-finale",
+  "vol": 3,
+  "no": 14,
+  "title": "The Limerick Finale",
+  "author": "Rafe Steinhauer",
+  "instructions": [
+   "The author of this card is Rafe Steinhauer.\nWriting poems might not be his superpower,\nYet he ends every course\nWith a limerick verse,\nWhich his students all seem to devour."
+  ],
+  "benefits": [
+   "Recapping learnings yields metacognition.\nCiting students’ work confers recognition.\nAnd closing your time\nWith a joyful rhyme\nHeeds Kahneman’s peak-end rule supposition.",
+   "These poems spark fond reputations\nIn several student generations.\nEach term it’s brand new,\nYet the form stays true,\nSo alumni can share conversations."
+  ],
+  "tips": [
+   "The limerick? I suggest you discard.\nFind a form for your inner bard:\nA toast, or a song?\nOr a skit not too long?\nA joyful finale for your calling card!"
+  ],
+  "image": "/illustrations/vol3/the-limerick-finale.svg",
+  "instructionsLabel": "Byline"
+ },
+ {
+  "id": "v3-the-little-joy-library",
+  "vol": 3,
+  "no": 15,
+  "title": "The Little Joy Library",
+  "author": "Levia A. Sutton",
+  "instructions": [
+   "Take the lid off a shoebox and turn the box on its side (as you would for a diorama). The open box can now become a little bookshelf for folded joy notes. Attach a sign on top that reads “Leave a joy note. Take a joy note.” Put some pens or pencils and colorful slips of paper nearby.",
+   "Leave the box in your classroom or other location as an open invitation to anyone who spends time there to write a few joyful words, fold the paper like a little book, and leave it in the box for whoever comes along. The notes could be about a moment from class that made them smile, a song worth a listen on the walk home, or a few words of encouragement they’d be glad to find themselves.",
+   "Some days, folks might have a joy note (or a few) to leave. Other days, they might just want to browse the shelf and take one home."
+  ],
+  "benefits": [
+   "A small joy that one person might otherwise have kept to themselves can become something another one carries home. And sharing our joy helps collective joy grow."
+  ],
+  "tips": [
+   "To start, put in a few notes of your own, so the first person has something to find. Keep a few extras on hand for days when it looks a little bare.",
+   "If you don’t have a permanent place where you can keep the box, bring it to class and set it in the same spot each time."
+  ],
+  "image": "/illustrations/vol3/the-little-joy-library.svg"
+ },
+ {
+  "id": "v3-magic-threshold",
+  "vol": 3,
+  "no": 16,
+  "title": "Magic Threshold",
+  "author": "Eugene Korsunskiy",
+  "instructions": [
+   "Make the moment of entrance into your classroom un-ignorable, in order to signal a transition from the outside world to the environment and experience that you designed for your students.",
+   "One lovely way to do this is with a tinsel curtain. They’re really inexpensive and available in lots of colors online or at party stores (and many are sized just right for a classroom doorway).",
+   "On the first day of class, as students walk through the curtain and enter the space of the classroom, take a moment to point out what you’re going for here: an intentional break between the outside world (rife with things like acrimony, competition, and selfishness) and the world of your classroom (rife with things like kindness, collaboration, and generosity... or, fill in whichever values you’d most like to emphasize!)."
+  ],
+  "benefits": [
+   "From horseshoes to mezuzahs, humans have bestowed significance upon thresholds for a long time. Deliberately acknowledging this moment in spacetime can facilitate an intentional mindset shift, snapping students out of their default setting and perking up their attention and presence."
+  ],
+  "tips": [
+   "Play with different threshold decor to find one that feels right to you. If tinsel is a bit much, try a line of colorful painter’s tape on the floor."
+  ],
+  "image": "/illustrations/vol3/magic-threshold.svg"
+ },
+ {
+  "id": "v3-making-space-for-joy",
+  "vol": 3,
+  "no": 17,
+  "title": "Making Space for Joy",
+  "author": "Angela McKee-Brown",
+  "instructions": [
+   "The idea behind this exercise is that talking about joy helps us make space for it.",
+   "If you’re with someone when you experience a moment of joy, and feel comfortable sharing it, let them know. It can be as simple as pausing during a conversation to say, “You know, this cup of coffee is really bringing me joy right now.” Or, at the end of a meal, you might say, “That meal brought me a lot of joy.”",
+   "Let that be enough. Don’t expect anything in return. You are just making space for joy by sharing it, and letting someone know that it is okay to talk about joy. Our stories of joy help others notice their own."
+  ],
+  "benefits": [
+   "When we’re aware of our own joy and the joy of others, we can better understand and define what it means for our communities and ourselves. When joy becomes how we connect with one another, communities transform."
+  ],
+  "tips": [
+   "You can also set a daily reminder on your phone to write down a moment of joy from that day, if there was one. Over time, this collection can help you see the many ways you experience joy."
+  ],
+  "image": "/illustrations/vol3/making-space-for-joy.svg"
+ },
+ {
+  "id": "v3-monster-mashup",
+  "vol": 3,
+  "no": 18,
+  "title": "Monster Mashup",
+  "author": "Gray Garmon",
+  "instructions": [
+   "This is a zany version of the “Exquisite Corpse” game invented by surrealist artists in the 1920s.",
+   "You’ll need one sheet of paper, and one marker, per person. Fold the paper into thirds.",
+   "In the top panel, have each person draw the head and shoulders of a silly monster. When they finish, they should extend lines slightly into the next section, then fold the paper to hide their drawing (leave the next blank section visible). Pass it on.",
+   "The next person uses the starting lines to draw the torso/arms/wings, again extending lines into the final section when they’re done, and folds to hide their drawing. Then they pass the paper on.",
+   "The last person draws the legs, feet, tail, etc. When all sections are done, unfold to reveal the monster, and give it a fun name."
+  ],
+  "benefits": [
+   "This exercise helps people get into creative work without the pressure of “figuring it all out” because it’s just one drawing at a time. The drawings are collaborative and the results are wild, outrageous, and fun."
+  ],
+  "tips": [
+   "About 1 minute per drawing section helps to keep people creatively flowing.",
+   "Pin up the drawings in the room as a reminder of the fun and creativity of the group."
+  ],
+  "image": "/illustrations/vol3/monster-mashup.svg"
+ },
+ {
+  "id": "v3-the-mystery-object",
+  "vol": 3,
+  "no": 19,
+  "title": "The Mystery Object",
+  "author": "Lisa Yokana",
+  "instructions": [
+   "Bring in an object that is unidentifiable: for example, an old-fashioned jar opener. Old kitchen devices are particularly good here, but anything that students might not be able to identify will work.",
+   "Place the object in the center of the room where everyone can see it. Invite them to observe the object for 3-4 minutes without speaking.",
+   "Pair students up and ask them to guess and/or invent a use for the object. (If students try to guess at this point, simply tell them it doesn’t matter what the real use is. What matters is what they think it should be used for.) Give pairs 4-5 minutes.",
+   "Have students take turns sharing the ideas. Celebrate the silliest/funniest idea!",
+   "Reveal the “real” use of the object."
+  ],
+  "benefits": [
+   "This gets students looking closely at something without knowing what it is. This exercise introduces some silly brainstorming and gets everyone loose and laughing!"
+  ],
+  "tips": [
+   "In a big class, you might bring in several objects and let teams/students choose. If someone knows the true use of the object, ask them to keep quiet at the start, and encourage them to think beyond the “real” use."
+  ],
+  "image": "/illustrations/vol3/the-mystery-object.svg"
+ },
+ {
+  "id": "v3-the-open-bar",
+  "vol": 3,
+  "no": 20,
+  "title": "The Open Bar",
+  "author": "Nina Montgomery",
+  "instructions": [
+   "Final project presentation days can carry a mix of excitement and anxiety. Some teams arrive feeling confident, while others are still cleaning up slides minutes before class begins. I’ve found it helpful to intentionally create a transition moment between “last-minute prep” and the start of presentations.",
+   "Before class, we set up a playful “open bar” outside the classroom where students have to wait in line to order silly mocktails created by the TAs.",
+   "This small scene change immediately shifts the energy in the room. Students mingle, laugh, and decompress before presenting, and you create a sense of hype with the line outside the classroom. The event starts to feel less like an exam and more like an exhibition or celebration of work."
+  ],
+  "benefits": [
+   "Creates a sense of occasion that makes presentations feel more meaningful and memorable.",
+   "Lowers stress and helps students get excited about each other’s projects."
+  ],
+  "tips": [
+   "Drinks might include things like a “Virgin Rum-and-Coke,” a “Sprite Absent of Absinthe,” or a mysterious surprise drink.",
+   "A small bar menu with funny drink names can really help set the right atmosphere."
+  ],
+  "image": "/illustrations/vol3/the-open-bar.svg"
+ },
+ {
+  "id": "v3-our-feast",
+  "vol": 3,
+  "no": 21,
+  "title": "Our Feast",
+  "author": "Alain Mota",
+  "instructions": [
+   "Ask people to think about a dish that resonates with them as comfort food: to picture it in their mind and think of the entire experience (how it looks, smells, and tastes, as well as the process of preparing, serving, and eating it). Ask each person to sketch their dish (perhaps on a paper plate!).",
+   "Arrange participants into small groups, and ask each person to describe their dish to their group and explain why it is comfort food for them. Then, ask each group to imagine a feast that combines the ingredients (both physical and emotional) of all their dishes. Have them collaboratively draw their new fusion dishes and design the experience of this feast.",
+   "Bonus: you can have each group create invitations to their feast to share with the class, or pair groups to tell the story of their feast to each other."
+  ],
+  "benefits": [
+   "This helps build community by thinking about something that brings us all comfort and nourishment (both physical and emotional)."
+  ],
+  "tips": [
+   "You can also try things other than food: for example, toys. Ask participants to recall toys that brought them joy when they were kids, and invite groups to invent new hybrid toys with features of all their favorite toys. Or, if you want to explore more food-related topics, you can try beverages!"
+  ],
+  "image": "/illustrations/vol3/our-feast.svg"
+ },
+ {
+  "id": "v3-pick-another-body-part",
+  "vol": 3,
+  "no": 22,
+  "title": "Pick Another Body Part",
+  "author": "Ela Ben-Ur",
+  "instructions": [
+   "In the middle of any “heady” activity, or when students are stuck, invite them to pick a different way to explore the topic at hand:",
+   "What happens when they “think” with their: gut (What is their intuition telling them?), heart (How can they lean on emotions to explore the problem?), eyes (How can they seek inspiration by looking around?), ears (To what, or whom, might they listen for new ideas?), hands (What might they build or play with to explore the topic?), body (What can they learn from sensations or motions their body offers?); etc.?",
+   "And, what happens when they explore with not only words but: pictures (Can they draw or find images to unlock their thinking?), objects (What simple things can they find around them that might lend new ways of tackling the issue?), etc.?"
+  ],
+  "benefits": [
+   "All “brain” gets boring. Engaging more of ourselves—through these “10 tools” in/on/around us—is, well, more engaging, and yields delightful, surprising new insights!"
+  ],
+  "tips": [
+   "Find a printable picture or foldable cube of these prompts at innovatorscompass.org/resources#prompts—or make your own version!"
+  ],
+  "image": "/illustrations/vol3/pick-another-body-part.svg"
+ },
+ {
+  "id": "v3-pop-the-balloon",
+  "vol": 3,
+  "no": 23,
+  "title": "Pop the Balloon",
+  "author": "Alham Rahimi",
+  "instructions": [
+   "Give each participant a balloon and a marker. Ask them to write down a worry, stress, or challenge they’ve been carrying, especially related to exams or personal pressure.",
+   "Once everyone has finished writing, invite participants to take a quiet moment to reflect on what they’ve written.",
+   "Then, on your signal, have everyone pop their balloon using a pin. This act represents letting go of stress and emotional burdens.",
+   "Afterward, hold a short group discussion where participants can share how they felt during the activity."
+  ],
+  "benefits": [
+   "This is a quick, low-cost activity that can be easily adapted to different group sizes. It helps students release stress in a simple and symbolic way, creating a shared moment of reflection and relief, and helping participants feel less alone in their experiences."
+  ],
+  "tips": [
+   "Make sure participants stand at a safe distance from each other when popping balloons. Be mindful of noise sensitivity, and warn participants before popping."
+  ],
+  "image": "/illustrations/vol3/pop-the-balloon.svg"
+ },
+ {
+  "id": "v3-pop-up-library",
+  "vol": 3,
+  "no": 24,
+  "title": "Pop-Up Library",
+  "author": "Susie Wise",
+  "instructions": [
+   "For your next class or workshop, bring some books, card decks, and/or other toolkits that you love that evoke the power of design, demonstrate a range of voices and perspectives on the topic, or showcase the diversity of potential applications of the content you’re about to cover.",
+   "Set these up near the door, so people can start exploring and perusing these even before the session starts, to begin familiarizing themselves with various facets of the content you’re about to present.",
+   "Throughout the class or workshop, make reference to these and encourage students to explore them during breaks or after class."
+  ],
+  "benefits": [
+   "This shows the breadth of the topic you’re exploring, and how you’re incorporating the good work of others.",
+   "It also gives introverts something to do when they come in."
+  ],
+  "tips": [
+   "Make it clear if things are to be borrowed or returned, and how.",
+   "Invite students to tell you about their favorite related books which you don’t have yet, which helps grow your collection!"
+  ],
+  "image": "/illustrations/vol3/pop-up-library.svg"
+ },
+ {
+  "id": "v3-praise-valentines",
+  "vol": 3,
+  "no": 25,
+  "title": "Praise Valentines",
+  "author": "Katie Krummeck",
+  "instructions": [
+   "Write down everyone’s name on a sticky note and put them on the wall.",
+   "Have everyone in the class select another classmate and take the sticky note with that person’s name off the wall.",
+   "Have students write little messages of gratitude or praise for the person whose name they got. Everyone should write one Valentine and receive one Valentine.",
+   "Swap Valentines."
+  ],
+  "benefits": [
+   "Practicing giving and receiving praise or gratitude in this way is a feel-good activity that can foster interpersonal connections and feelings of trust and generosity, especially when energy is low."
+  ],
+  "tips": [
+   "You can bring in old unused kids’ Valentines cards, or put out some craft supplies and have people make their own.",
+   "For a variation, try mixing up the names randomly, rather than letting students choose the target of their praise."
+  ],
+  "image": "/illustrations/vol3/praise-valentines.svg"
+ },
+ {
+  "id": "v3-presentation-day-fidgets",
+  "vol": 3,
+  "no": 26,
+  "title": "Presentation Day Fidgets",
+  "author": "Tania Schlatter",
+  "instructions": [
+   "On a final presentation day, or another day when class will consist of listening and not working, put out enough colorful pipe cleaners in bundles or vases for every student to have 2-3 pipe cleaners.",
+   "Pass the pipe cleaners around before the first presentation begins, encourage students to take some to fidget with, and remind them that devices are not needed for the class.",
+   "Pass the pipe cleaners around 2-3 more times, depending on the length of the class, until everyone has presented."
+  ],
+  "benefits": [
+   "Fidgeting helps manage nerves that might accompany presentations. Having pipe cleaners is a fun way to be present when there’s a long stretch of listening. Giving the pipe cleaners is an act of reciprocity, which is nice when you are expecting students to share their work."
+  ],
+  "tips": [
+   "Pipe cleaners work well because they’re silent to play with. You might try different toys, but avoid ones that make distracting noises."
+  ],
+  "image": "/illustrations/vol3/presentation-day-fidgets.svg"
+ },
+ {
+  "id": "v3-product-switcharoo",
+  "vol": 3,
+  "no": 27,
+  "title": "Product Switcharoo",
+  "author": "Jon Kolko",
+  "instructions": [
+   "Students experience profound delight when they do something that is both satisfying and humorous, and the artificial world around us is a perfect source for dark humor.",
+   "A simple activity is to have students purchase two inexpensive consumer items—say, a bottle of ketchup and a roll of toilet paper—and carefully swap the labels between the products.",
+   "Have students bring in their creations to class for a showcase and discussion.",
+   "The semantic language of a Coca-Cola bottle with a label for mustard, or a box of cereal with the label from a pack of condoms: these simple swaps lead to a sense of delight, and what’s more, they serve as prompts for meaningful discussion of marketing, consumerism, and semiotics."
+  ],
+  "benefits": [
+   "This helps students see the subject of design as more approachable and less serious, as consumerism and the designed environment become sources of humor."
+  ],
+  "tips": [
+   "Encourage students to select simple objects with easily-removed labels, and products with unique shapes.",
+   "For bonus points, have your students sneak the products back into stores and take pictures of their creations on the shelves."
+  ],
+  "image": "/illustrations/vol3/product-switcharoo.svg"
+ },
+ {
+  "id": "v3-quick-rant",
+  "vol": 3,
+  "no": 28,
+  "title": "Quick Rant",
+  "author": "Olivia Vagelos",
+  "instructions": [
+   "On a bunch of small slips of paper, have everyone write the words for some commonplace objects (the more mundane the better, and no proper nouns!) and verbs. Put them into a jar or bowl.",
+   "One at a time, have each person pull a topic from the jar, and take 60-90 seconds to improvise a rant about it. They can start the rant with “Don’t get me started on _____” or “Boy, oh boy, do I have some opinions about _____.”",
+   "Standing up and gesticulating wildly is highly encouraged.",
+   "Keep a rant jar in your classroom. Whenever anyone needs a boost or to get unstuck, have a quick rant!"
+  ],
+  "benefits": [
+   "This is a great way to unstick sludgy brains. It also helps us practice having and articulating opinions, and tune into why things in the world make us feel the way we do. It also invites some real absurdity and laughter into the room."
+  ],
+  "tips": [
+   "Remind students that this is not about complaining: it’s about having strong opinions about the specifics of things, and noticing how and why they make us feel certain feelings."
+  ],
+  "image": "/illustrations/vol3/quick-rant.svg"
+ },
+ {
+  "id": "v3-re-creating-joy",
+  "vol": 3,
+  "no": 29,
+  "title": "Re-creating Joy",
+  "author": "Fred Leichter",
+  "instructions": [
+   "Invite people to close their eyes and recall a place or activity that brought them joy as a child. Ask them to move around the memory in their minds: What did it look, feel, smell, taste, and sound like? Then ask them to open their eyes and draw what they remembered, including smells, sounds, etc.",
+   "Ask people to pair up with someone they don’t know well, and have them interview each other about their picture and accompanying memory.",
+   "Having heard what brought their partner joy, ask each person to sketch an idea (or, better yet, build it with simple prototyping supplies) for a way to bring their childhood joy back to them now. Have partners share their creations with each other.",
+   "In the debrief, ask people to brag about something their partner created that made them smile."
+  ],
+  "benefits": [
+   "People will quickly get to know each other, go through a rapid mini design cycle, and recall a moment of joy that will bring them present joy."
+  ],
+  "tips": [
+   "You can expand this into a full design thinking crash course, or compress it into a prompted empathetic listening exercise.",
+   "Remind people that their sketch need not be art, it is just a version of what they remembered."
+  ],
+  "image": "/illustrations/vol3/re-creating-joy.svg"
+ },
+ {
+  "id": "v3-room-rearrange",
+  "vol": 3,
+  "no": 30,
+  "title": "Room Rearrange",
+  "author": "Scott Doorley",
+  "instructions": [
+   "When things are getting stale, rearrange the room.",
+   "You might do this mid-quarter (or semester) when classroom energy is getting low, or for a team when meetings are getting too routine. Rearrange seating and lighting, bring in decorations, or pull out the tables and just use chairs.",
+   "Change for change’s sake can be enough—because a shift in the physical environment can shake people out of familiar mental patterns—but this works even better when there is intention behind it. Is energy lagging? Yank all the furniture and do a class lying on the floor. Are people having trouble connecting? Go outside and sit in a circle.",
+   "For more ideas of different furniture arrangements in learning spaces, check out the Space Deck by The Hive (bit.ly/space-deck), and the Make Space book by me and Scott Witthoft."
+  ],
+  "benefits": [
+   "Change naturally perks people up and shakes them out of familiar thought patterns.",
+   "Your intentional design of the learning environment also demonstrates your care."
+  ],
+  "tips": [
+   "If you can’t rearrange the room, then meet somewhere new: go outside, have one class session in a different classroom, visit the museum, go for a walk. The change in physical environment is the important part."
+  ],
+  "image": "/illustrations/vol3/room-rearrange.svg"
+ },
+ {
+  "id": "v3-show-of-hands",
+  "vol": 3,
+  "no": 31,
+  "title": "Show of Hands",
+  "author": "Ellen M. Ayoob",
+  "instructions": [
+   "The first classes after fall, winter, or spring break can be tough as students adjust back into their schedules. To get momentum going, ask for a show of hands for who traveled and who stayed in town.",
+   "Then, build energy and conversation by asking students to raise hands and shout answers to who:",
+   "• traveled the farthest?",
+   "• stayed the closest?",
+   "• has an airport story to share?",
+   "• ate an interesting meal?",
+   "• saw something new?",
+   "• hung out with a pet?",
+   "• etc."
+  ],
+  "benefits": [
+   "This builds energy and re-establishes community. More than an icebreaker, it demonstrates curiosity about and care for students and their experiences outside the classroom. The community gets to learn more about each other as the year progresses."
+  ],
+  "tips": [
+   "The questions provided here are just starters for inspiration. Use your judgment for how many to ask and when to segue into your lesson for the day."
+  ],
+  "image": "/illustrations/vol3/show-of-hands.svg"
+ },
+ {
+  "id": "v3-slow-seeing",
+  "vol": 3,
+  "no": 32,
+  "title": "Slow Seeing",
+  "author": "Emily Smith",
+  "instructions": [
+   "Ask students to get into pairs. Give each person a sheet of paper.",
+   "In 20 seconds, each person draws a blind contour portrait of their partner. (Blind = don’t look at the paper while drawing. Contour = draw in one line, without lifting your pen off the paper.) Have them show each other their portraits. (Giggles ensue.) Ask them to do this again, with 30 seconds on the clock this time. This second round often leads to more focused engagement.",
+   "After the second round, ask students to share with their partner their answer to an icebreaker question you pose (e.g., “If you could be a non-human animal, what would you be and why?”). Then go around and have each person introduce their partner to the class with their name, portrait, and response to the question."
+  ],
+  "benefits": [
+   "Many students feel insecure about creative skills like drawing: this exercise reminds us that not worrying about perfection can be liberating. It also helps to reinforce the value of iteration.",
+   "Having someone else introduce you can relieve pressure."
+  ],
+  "tips": [
+   "You can vary the number and duration of portraits; the drawing tools used; and the icebreaker questions that can relate to course concepts."
+  ],
+  "image": "/illustrations/vol3/slow-seeing.svg"
+ },
+ {
+  "id": "v3-sparking-gifts",
+  "vol": 3,
+  "no": 33,
+  "title": "Sparking Gifts",
+  "author": "Tran Ha",
+  "instructions": [
+   "I love using small gifts as a way to introduce people who don’t know each other at gatherings I host. It’s a fun way to learn something unexpected about someone you’ve just met.",
+   "When you host a gathering of collaborators, ask everyone to buy and wrap an object they love that costs $5 or less. Maybe it’s a favorite pen, a small kitchen gadget, a little notebook that sparks creativity, or a certain type of chocolate that brings them joy.",
+   "Ask everyone to bring their small gift and give it to someone they met at the gathering. Invite people to share the story behind their choice, either in conversation or a handwritten note. Why do they love it? How do they use it? What makes it special to them? It might become someone else’s beloved object, too!"
+  ],
+  "benefits": [
+   "Sharing those things and the stories behind them is a fun way to get past small talk, discover something new, and find unexpected connections."
+  ],
+  "tips": [
+   "Variations if you don’t want people to spend money (like if you want to try this with students in your class): people can bring something they made, a favorite recipe, or even an object they already own and don’t mind parting with. The personal connection is the important part!"
+  ],
+  "image": "/illustrations/vol3/sparking-gifts.svg"
+ },
+ {
+  "id": "v3-three-ball-toss",
+  "vol": 3,
+  "no": 34,
+  "title": "Three Ball Toss",
+  "author": "Liz Gerber",
+  "instructions": [
+   "What you need: Three balls, 10” or bigger. Cheap is fine. Big is essential. Big balls are slow, visible, and forgiving. Small balls turn into projectiles.",
+   "Circle up and start tossing a ball. No rules given, no explanation. Just begin.",
+   "Add a second ball once the group finds its rhythm. Add a third. Now balls collide, tosses go wide, people scramble. Laughter takes over.",
+   "Stop while they’re still laughing. This is the whole game.",
+   "Debrief with two questions: “What made that fun?” and “What made it work?” Students will name attention, trust, generosity, and recovering from mistakes. All without you saying a word.",
+   "Close by telling them: “What made the game work is what makes this class work.”"
+  ],
+  "benefits": [
+   "It reminds students they know how to play, and forces real attention to classmates. You can only pass to someone you’re looking at. Within a minute, students are tracking names, faces, and readiness."
+  ],
+  "tips": [
+   "End it early. Stop while people are still having fun and well before anything resembling dodgeball begins.",
+   "Resist explaining first. The instinct to give rules kills the discovery. Let the group invent their own."
+  ],
+  "image": "/illustrations/vol3/three-ball-toss.svg"
+ },
+ {
+  "id": "v3-trophies-for-the-journey",
+  "vol": 3,
+  "no": 35,
+  "title": "Trophies for the Journey",
+  "author": "Micah Lande",
+  "instructions": [
+   "A few weeks into the semester, ask student teams to invent unique awards for experiences they might have while working together.",
+   "Some of my favorite student creations have been a “Dumpster Fire Award” for when things go spectacularly wrong, a “Control-Z Champion” for changing the project direction, and a “5-Hour Energy Award” for procrastination.",
+   "Have each team name its award, decide what it recognizes, and sketch a few ideas. Using cardboard, scissors, tape, and glue, have them build a 3-dimensional trophy whose form conveys its meaning without relying on written words.",
+   "Spray-paint the trophies gold and tuck them away until the end of the semester. Then, return each trophy to its creators, and have them bestow it upon the team they believe deserves it."
+  ],
+  "benefits": [
+   "Students practice hands-on prototyping while learning to laugh at setbacks, appreciate each other’s contributions, and find joy in the messy process of learning."
+  ],
+  "tips": [
+   "Give students ~50 minutes to design and build. One rule: no “Best” or “Most” in the award names! Encourage clever visual metaphors. It’s amazing how a little gold spray paint can transform cardboard into something seemingly prestigious!"
+  ],
+  "image": "/illustrations/vol3/trophies-for-the-journey.svg"
+ },
+ {
+  "id": "v3-victory",
+  "vol": 3,
+  "no": 36,
+  "title": "Victory!",
+  "author": "Rohanna Ylagan-Nicanor",
+  "instructions": [
+   "Hang up a sheet of flip chart paper or set aside a dedicated space on a whiteboard, and put out some markers. At the top of the paper or whiteboard, write this question:",
+   "“What’s a recent victory you celebrated?”",
+   "Invite students to write their responses on the paper or whiteboard as they walk into class, and/ or during breaks.",
+   "If you’d like, you can also give some students the option to share their victories aloud in class.",
+   "This is a great way to celebrate moments, no matter what size. I tell my students it’s a victory to wake up on time and find a parking spot! Identifying and celebrating victories encourages students to highlight positivity despite the many stressors surrounding them."
+  ],
+  "benefits": [
+   "This provides an opportunity to celebrate each other and cheer for each other’s victories. It brings instant joy to not only the person sharing, but to the community who responds with support and encouragement."
+  ],
+  "tips": [
+   "This can be adapted to teaching online by using a platform such as Miro, Google Slides, or Mentimeter.",
+   "This question can also make a fun and easy icebreaker for meetings of different kinds!"
+  ],
+  "image": "/illustrations/vol3/victory.svg"
  }
 ]

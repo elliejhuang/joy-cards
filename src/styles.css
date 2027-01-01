@@ -760,11 +760,17 @@ p {
 }
 
 /* Each volume lights up in its own deck colour: light pink for Volume 1, light purple for
-   Volume 2. */
+   Volume 2, light teal for Volume 3. */
 .pdf-item[data-vol='2']:hover,
 .pdf-item[data-vol='2']:focus-visible {
   background: #d9c2ff;
   color: #4a1a8c;
+}
+
+.pdf-item[data-vol='3']:hover,
+.pdf-item[data-vol='3']:focus-visible {
+  background: #a9e9e1;
+  color: #075a56;
 }
 
 /* The arrow-into-tray download mark, on the right of each volume. */
@@ -1531,6 +1537,7 @@ p {
    of the box's height or width runs out first sets it (min of cqh and cqw), so a narrow
    box doesn't get tall-box text and scroll on every card. Longer cards scroll. */
 .detail-col p {
+  white-space: pre-line; /* verse (the limerick card) keeps its line breaks */
   margin-top: 0.65em;
   font-size: clamp(15px, min(2.45cqh, 1.6cqw), 20px);
   line-height: 1.45;
