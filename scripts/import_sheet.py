@@ -23,6 +23,13 @@ def stanzas(s):
 # Cards laid out as verse, whose first column has its own heading in print.
 VERSE = {"the-limerick-finale": "Byline"}
 
+# Drawings that fill their canvas as a solid block and need more air round them in a tile.
+SHRINK = {"the-limerick-finale": 0.91}
+
+def shrink(svg, k):
+    """Scale everything after <title> by k. normalize-illustrations.mjs then re-centres it."""
+    return svg.replace("</title>", f'</title>\n<g transform="scale({k})">', 1).replace("</svg>", "</g>\n</svg>")
+
 # Only the volumes in the input are rebuilt; the others keep their cards and drawings.
 data = os.path.join(root, "src", "data", "cards.json")
 old = json.load(open(data)) if os.path.exists(data) else []
@@ -47,6 +54,10 @@ for vi in (1, 2, 3):
             stem = slug(os.path.splitext(u.unquote(os.path.basename(link.path)))[0])
             fn = next(f for f in files.values() if slug(os.path.splitext(f)[0]) == stem)
         shutil.copy(os.path.join(svgdir, folder, fn), os.path.join(outdir, s + ".svg"))
+        if s in SHRINK:
+            out = os.path.join(outdir, s + ".svg")
+            art = open(out).read()
+            open(out, "w").write(shrink(art, SHRINK[s]))
         text = stanzas if s in VERSE else paras
         card = {
             "id": f"v{vi}-{s}", "vol": vi, "no": i,
